@@ -7,6 +7,18 @@ on:
     branches: [main]
 
 jobs:
+  authorization:
+    name: Database authorization regression tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Test policies in disposable PostgreSQL
+        run: python supabase/tests/run_authorization.py
+
   web:
     name: Next.js build + test
     runs-on: ubuntu-latest

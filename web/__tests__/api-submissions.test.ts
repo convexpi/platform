@@ -13,6 +13,8 @@ import { describe, it, expect, vi, beforeEach, type Mock } from 'vitest'
 
 const mockGetUser = vi.fn()
 const mockInsert = vi.fn()
+const mockEligibility = vi.fn()
+const mockCohort = vi.fn()
 // Controls the deduplication query result (default: no recent duplicates)
 const mockDedupe = vi.fn().mockResolvedValue({ data: [], error: null })
 
@@ -63,6 +65,7 @@ vi.mock('@/lib/rate-limit', () => {
 // The route does its reads/writes through the service (admin) client, not the cookie client.
 vi.mock('@/lib/supabase/admin', () => ({
   createAdminClient: vi.fn(() => ({
+    rpc: mockEligibility,
     from: vi.fn((table: string) => {
       if (table === 'submissions') {
         return {
@@ -72,7 +75,7 @@ vi.mock('@/lib/supabase/admin', () => ({
       }
       if (table === 'cohorts') {
         return {
-          select: () => ({ eq: () => ({ maybeSingle: vi.fn().mockResolvedValue({ data: { id: 'c1', status: 'active' } }) }) }),
+          select: () => ({ eq: () => ({ maybeSingle: mockCohort }) }),
         }
       }
       return {}
@@ -118,6 +121,8 @@ async function callPOST(body: Record<string, unknown>) {
 describe('POST /api/submissions', () => {
   beforeEach(() => {
     vi.clearAllMocks()
+    mockEligibility.mockResolvedValue({ data: true, error: null })
+    mockCohort.mockResolvedValue({ data: { id: 'c1', type: 'classroom' }, error: null })
     // Default: authenticated user
     mockGetUser.mockResolvedValue({ data: { user: { id: 'user-123' } }, error: null })
     // Default: successful insert
@@ -139,6 +144,30 @@ describe('POST /api/submissions', () => {
     })
     expect(status).toBe(401)
     expect(json.error).toMatch(/Unauthorized/i)
+  })
+
+  it.each(['c1', undefined])('rejects ineligible cohorts for ID or slug without inserting (%s)', async (cohortId) => {
+    mockEligibility.mockResolvedValue({ data: false, error: null })
+    const { status } = await callPOST({ cohortId, slug: 'private-class', strategyName: 'Test', code: VALID_CODE })
+    expect(status).toBe(403)
+    expect(mockInsert).not.toHaveBeenCalled()
+    expect(mockEligibility).toHaveBeenCalledWith('can_submit_to_cohort', {
+      p_cohort_id: 'c1', p_user_id: 'user-123',
+    })
+  })
+
+  it('fails closed if the eligibility query fails', async () => {
+    mockEligibility.mockResolvedValue({ data: null, error: { message: 'unavailable' } })
+    const { status } = await callPOST({ cohortId: 'c1', strategyName: 'Test', code: VALID_CODE })
+    expect(status).toBe(503)
+    expect(mockInsert).not.toHaveBeenCalled()
+  })
+
+  it('rejects a nonexistent cohort', async () => {
+    mockCohort.mockResolvedValue({ data: null, error: null })
+    const { status } = await callPOST({ cohortId: 'missing', strategyName: 'Test', code: VALID_CODE })
+    expect(status).toBe(404)
+    expect(mockInsert).not.toHaveBeenCalled()
   })
 
   // ---- Required fields ----------------------------------------------------

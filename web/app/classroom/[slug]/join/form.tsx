@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
-import { createClient } from '@/lib/supabase/client'
+import { joinClassroom } from '@/app/classroom/join/actions'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -12,38 +12,14 @@ export function JoinForm({ slug }: { slug: string }) {
   const [error, setError] = useState<string | null>(null)
   const [isPending, startTransition] = useTransition()
   const router = useRouter()
-  const supabase = createClient()
 
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
     setError(null)
     startTransition(async () => {
-      const { data: { user } } = await supabase.auth.getUser()
-      if (!user) { router.push(`/login?next=/classroom/${slug}/join`); return }
-
-      const { data: cohort } = await supabase
-        .from('cohorts')
-        .select('id, join_code, slug')
-        .eq('slug', slug)
-        .eq('type', 'classroom')
-        .single()
-
-      if (!cohort) { setError('Classroom not found.'); return }
-      if (cohort.join_code?.toUpperCase() !== code.trim().toUpperCase()) {
-        setError('Incorrect join code. Please check with your instructor.')
-        return
-      }
-
-      const { error: insertError } = await supabase
-        .from('cohort_members')
-        .insert({ cohort_id: cohort.id, user_id: user.id, role: 'member' })
-
-      if (insertError && !insertError.message.includes('duplicate')) {
-        setError(insertError.message)
-        return
-      }
-
-      router.push(`/classroom/${cohort.slug}`)
+      const result = await joinClassroom(code, slug)
+      if (result.error) { setError(result.error); return }
+      router.push(`/classroom/${result.slug}`)
     })
   }
 

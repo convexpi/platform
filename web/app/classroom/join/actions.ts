@@ -23,3 +23,18 @@ export async function joinByCode(fd: FormData) {
   }
   redirect(`/classroom/${cohort.slug}`)
 }
+
+// The invite check belongs on the server: private cohorts are unreadable to nonmembers.
+export async function joinClassroom(code: string, slug: string) {
+  const supabase = await createClient()
+  const { data: { user } } = await supabase.auth.getUser()
+  if (!user) return { error: 'Please sign in to join a classroom.' }
+  const admin = createAdminClient()
+  const { data: cohort } = await admin.from('cohorts').select('id, slug')
+    .eq('slug', slug).eq('type', 'classroom').eq('join_code', code.trim().toUpperCase()).maybeSingle()
+  if (!cohort) return { error: 'Incorrect classroom or join code.' }
+  const { error } = await admin.from('cohort_members')
+    .insert({ cohort_id: cohort.id, user_id: user.id, role: 'member' })
+  if (error && error.code !== '23505') return { error: 'Could not join classroom.' }
+  return { slug: cohort.slug }
+}

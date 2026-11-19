@@ -82,18 +82,21 @@ export async function POST(request: Request) {
   // have no Supabase session.
   const db = createAdminClient()
 
-  // Resolve competition slug → cohort id (ergonomic for programmatic callers).
-  let resolvedCohortId = cohortId as string | undefined
-  if (!resolvedCohortId && slug) {
-    const { data: cohort } = await db
-      .from('cohorts')
-      .select('id, status')
-      .eq('slug', slug)
-      .maybeSingle()
-    if (!cohort) {
-      return NextResponse.json({ error: `Unknown competition slug: ${slug}` }, { status: 404 })
-    }
-    resolvedCohortId = cohort.id
+  // Resolve and authorize both identifiers before any service-role write. Use the
+  // same database predicate as RLS so cookie and API-key callers obey identical rules.
+  const { data: cohort, error: cohortError } = await db.from('cohorts')
+    .select('id, type')
+    .eq(cohortId ? 'id' : 'slug', cohortId || slug)
+    .maybeSingle()
+  if (cohortError) return NextResponse.json({ error: 'Could not load competition.' }, { status: 500 })
+  if (!cohort) return NextResponse.json({ error: 'Unknown cohort.' }, { status: 404 })
+  const resolvedCohortId = cohort.id
+  const { data: allowed, error: authorizationError } = await db.rpc('can_submit_to_cohort', {
+    p_cohort_id: resolvedCohortId, p_user_id: actor.userId,
+  })
+  if (authorizationError) return NextResponse.json({ error: 'Could not verify submission eligibility.' }, { status: 503 })
+  if (!allowed) {
+    return NextResponse.json({ error: 'This cohort is closed or you do not have permission to submit.' }, { status: 403 })
   }
 
   // Deduplication: reject identical code submitted within 10 minutes.
@@ -133,10 +136,9 @@ export async function POST(request: Request) {
 
   // Auto-enroll competitors so the competition shows on their dashboard (and they get member-level
   // read access to its board). Competitions only — classroom membership is managed explicitly.
-  const { data: cohortMeta } = await db.from('cohorts').select('type').eq('id', resolvedCohortId!).maybeSingle()
-  if (cohortMeta?.type === 'competition') {
+  if (cohort.type === 'competition') {
     const { data: member } = await db.from('cohort_members')
-      .select('id').eq('cohort_id', resolvedCohortId!).eq('user_id', actor.userId).maybeSingle()
+      .select('user_id').eq('cohort_id', resolvedCohortId!).eq('user_id', actor.userId).maybeSingle()
     if (!member) {
       await db.from('cohort_members').insert({ cohort_id: resolvedCohortId, user_id: actor.userId, role: 'member' })
     }
