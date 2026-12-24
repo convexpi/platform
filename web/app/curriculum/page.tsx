@@ -58,6 +58,7 @@ const MISSIONS: Mission[] = [
     reading: {
       surveys: [{ slug: 'factor-zoo', title: 'The Factor Zoo & Replication Crisis' }],
       links: [
+        { label: 'Lab exercise 2 · Industry timing', href: '/research/timing' },
         { label: 'Lecture: p-Hacking & multiple comparisons', href: '/lectures/p-hacking' },
         { label: 'Lecture: the Information Coefficient', href: '/lectures/information-coefficient' },
         { label: 'Anomaly graveyard — what survived', href: '/anomalies' },

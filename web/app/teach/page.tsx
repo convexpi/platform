@@ -5,101 +5,87 @@ import { cn } from '@/lib/utils'
 
 export const metadata: Metadata = {
   title: 'Teach with ConvexPi',
-  description: 'Run a simulation-first quantitative finance course: a private classroom, an auto-graded curriculum, and a live instructor dashboard — free and open-source.',
+  description: 'Teach overfitting with a printable two-strategy comparison, a classroom exercise and a follow-up investigation of trading dates.',
 }
 
-function Step({ n, title, children }: { n: number; title: string; children: React.ReactNode }) {
-  return (
-    <div className="flex gap-5">
-      <div className="flex-none">
-        <div className="w-8 h-8 rounded-full bg-primary text-primary-foreground flex items-center justify-center text-sm font-bold">{n}</div>
-      </div>
-      <div className="pb-9 flex-1">
-        <h2 className="text-lg font-semibold mb-2">{title}</h2>
-        {children}
-      </div>
-    </div>
-  )
-}
+const files = '/course/mission-1'
 
 export default function TeachPage() {
   return (
-    <div className="container mx-auto px-4 py-16 max-w-2xl">
-      <div className="mb-10">
-        <p className="text-xs font-semibold tracking-widest text-primary uppercase mb-3">For instructors</p>
-        <h1 className="text-3xl font-bold mb-3">Teach with ConvexPi</h1>
-        <p className="text-muted-foreground text-lg leading-relaxed">
-          Run a simulation-first quantitative-finance course with <strong className="text-foreground font-medium">zero setup and zero manual grading</strong>.
-          Students work in Colab, submit strategies, and are scored automatically on a hidden
-          out-of-sample market — so there are no answer keys to leak and no curve-fitting to reward.
-          Everything is free and open-source.
+    <div className="container mx-auto max-w-4xl px-4 py-12">
+      <header className="max-w-2xl mb-8">
+        <p className="text-xs font-semibold tracking-widest text-primary uppercase mb-3">For instructors · Mission 1</p>
+        <h1 className="text-3xl font-bold tracking-tight mb-3">Teach with ConvexPi</h1>
+        <p className="text-lg leading-relaxed text-muted-foreground">
+          Will the winner of a 600-strategy search beat a simpler rule on unseen data?
+          Ask students to predict the outcome, compare two frozen portfolios and design a fairer test.
         </p>
-      </div>
+      </header>
 
-      <div className="flex flex-col">
-        <Step n={1} title="Create your classroom">
-          <p className="text-muted-foreground text-sm mb-4">
-            A classroom is a private cohort with its own roster, join code, and leaderboard. Name it for
-            your course (e.g. “FINA 6090 — Fall 2026”) and set the dates.
-          </p>
-          <Link href="/classroom/new" className={cn(buttonVariants())}>Create a classroom</Link>
-        </Step>
-
-        <Step n={2} title="Share the join code">
-          <p className="text-muted-foreground text-sm">
-            Each classroom gets a 6-character join code. Share it (or the join link) with your students;
-            they create a free account and enroll themselves at{' '}
-            <Link href="/classroom/join" className="underline underline-offset-4">/classroom/join</Link>.
-            Private classrooms are visible only to enrolled members.
-          </p>
-        </Step>
-
-        <Step n={3} title="Assign the curriculum">
-          <p className="text-muted-foreground text-sm mb-3">
-            The <Link href="/curriculum" className="underline underline-offset-4">9-mission curriculum</Link> is
-            your ready-made syllabus — from the overfitting trap through alpha discovery, real data, and
-            market microstructure. Missions 1–3 work well as a first half; 4–6 as a research-project phase;
-            7–9 are advanced electives. Each runs in Colab with no install.
-          </p>
-          <p className="text-muted-foreground text-sm">
-            For reading, point students at the <Link href="/surveys" className="underline underline-offset-4">topic surveys</Link>{' '}
-            (momentum, value, quality, low-vol, the factor zoo) and the{' '}
-            <Link href="/papers" className="underline underline-offset-4">paper wikis</Link> they synthesize.
-          </p>
-        </Step>
-
-        <Step n={4} title="Students submit — graded automatically">
-          <p className="text-muted-foreground text-sm">
-            Students build a strategy (each competition has a{' '}
-            <Link href="/compete" className="underline underline-offset-4">Colab starter</Link>) and submit code.
-            The grader runs it on a <strong className="text-foreground font-medium">hidden out-of-sample market</strong>{' '}
-            and returns an OOS Sharpe, overfitting ratio, and alpha-discovery report — no manual grading, and
-            in-sample curve-fitting earns nothing. Run the class against your classroom cohort or the always-open
-            public leaderboard.
-          </p>
-        </Step>
-
-        <Step n={5} title="Monitor on your dashboard">
-          <p className="text-muted-foreground text-sm mb-4">
-            Your instructor dashboard shows the roster, each student’s submissions and grades, the class’s
-            average overfitting ratio, and who hasn’t submitted yet — a live view of who’s actually learning
-            the out-of-sample lesson.
-          </p>
-          <Link href="/dashboard" className={cn(buttonVariants({ variant: 'outline' }))}>Go to your dashboard</Link>
-        </Step>
-      </div>
-
-      <div className="mt-4 pt-8 border-t">
-        <h2 className="text-base font-semibold mb-2">Why it works for a course</h2>
-        <ul className="text-sm text-muted-foreground space-y-1.5 list-disc ml-5">
-          <li><strong className="text-foreground font-medium">No setup:</strong> everything runs in Colab; the only install is <code className="bg-muted px-1 rounded text-xs">pip install convexpi-lab</code>.</li>
-          <li><strong className="text-foreground font-medium">Cheat-resistant:</strong> grading is on a hidden holdout with a private seed — no answer key, and overfitting is visible, not rewarded.</li>
-          <li><strong className="text-foreground font-medium">Open-source:</strong> the curriculum, grader, and replications are all public; adapt them freely.</li>
-        </ul>
-        <div className="mt-6 flex gap-3">
-          <Link href="/classroom/new" className={cn(buttonVariants())}>Create a classroom</Link>
-          <Link href="/curriculum" className={cn(buttonVariants({ variant: 'outline' }))}>See the curriculum</Link>
+      <section className="rounded-xl border bg-card p-5 sm:p-7 mb-10" aria-labelledby="kit">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 className="text-xl font-semibold" id="kit">The Overfitting Game</h2>
+          <span className="text-xs font-medium rounded-full bg-muted px-3 py-1">Course kit · v1</span>
         </div>
+        <div className="grid sm:grid-cols-2 gap-6 my-5 text-sm leading-relaxed">
+          <div>
+            <h3 className="font-semibold mb-1">Share with students</h3>
+            <p className="text-muted-foreground mb-3">
+              The packet includes a printable assignment, Python notebook, practice results,
+              answer sheets and the industry timing exercise.
+            </p>
+            <a href={files + '/student.zip'} download className={cn(buttonVariants())}>Student packet · ZIP</a>
+          </div>
+          <div>
+            <h3 className="font-semibold mb-1">Keep for discussion</h3>
+            <p className="text-muted-foreground mb-3">
+              Plan the lesson, score the explanation with a 100-point rubric and use the worked
+              example after students hand in their predictions.
+            </p>
+            <a href={files + '/instructor.pdf'} className={cn(buttonVariants({ variant: 'outline' }))}>Instructor guide · PDF</a>
+          </div>
+        </div>
+        <p className="border-t pt-4 text-sm leading-relaxed">
+          <strong>No accounts or software?</strong> Print the{' '}
+          <a className="underline underline-offset-4" href={files + '/assignment.pdf'}>assignment and sample report</a>.
+          Hand out page one first. Keep page two covered until everyone has recorded a prediction.
+        </p>
+      </section>
+
+      <div className="grid gap-9 md:grid-cols-[1.65fr_1fr]">
+        <section aria-labelledby="class">
+          <h2 id="class" className="text-xl font-semibold mb-5">Run the lesson offline</h2>
+          <ol className="space-y-5 text-sm leading-relaxed">
+            {[
+              ['Set up the lesson', 'Share the student packet or print the assignment. Keep the worked example and the second page of the report out of view until students record their predictions.'],
+              ['Freeze one choice', 'Keep SEND = False in the notebook. Record the search size, prediction and expected cost of trading before Part 6. Ask each student to choose one strategy and explain why.'],
+              ['Review the reasoning', 'Reveal the practice report. Compare the score changes and use the instructor rubric to assess the explanations. Use the paper report if the notebook is unavailable.'],
+            ].map(([title, detail], index) => (
+              <li key={title} className="flex gap-3">
+                <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground font-semibold">{index + 1}</span>
+                <div><h3 className="font-semibold mb-1">{title}</h3><p className="text-muted-foreground">{detail}</p></div>
+              </li>
+            ))}
+          </ol>
+          <div className="mt-6 flex flex-wrap gap-3">
+            <Link href="/classroom/new" className={cn(buttonVariants())}>Create a classroom</Link>
+            <Link href="/dashboard" className={cn(buttonVariants({ variant: 'outline' }))}>Go to dashboard</Link>
+          </div>
+        </section>
+        <aside className="rounded-xl bg-muted/50 p-5 self-start">
+          <p className="text-xs font-semibold uppercase tracking-wider text-primary mb-3">Research follow-up · 15–20 min</p>
+          <h2 className="font-semibold text-lg">When does the trade happen?</h2>
+          <p className="text-sm text-muted-foreground leading-relaxed my-3">
+            Two implementations use the same industry rankings. Ask students to trace the short
+            positions on May 1, 2000 and decide which rule trades on the intended date.
+          </p>
+          <Link href="/research/timing" className="text-sm font-medium underline underline-offset-4">Open the timing exercise →</Link>
+          <div className="border-t mt-5 pt-4 flex flex-col gap-3 text-sm">
+            <Link href="/research">Explore the research library →</Link>
+            <Link href="/curriculum">Browse all nine missions →</Link>
+            <Link href="/sdks">Practice in Python, R or Julia →</Link>
+          </div>
+        </aside>
       </div>
     </div>
   )

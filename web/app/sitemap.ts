@@ -2,6 +2,7 @@ import { MetadataRoute } from 'next'
 import { createClient } from '@/lib/supabase/server'
 import { FACTORS } from '@/lib/research-data'
 import { LECTURES } from '@/lib/lectures'
+import { studyNames } from '@/lib/replication-citations'
 
 // ─────────────────────────────────────────────────────────────────────────────
 // MAINTENANCE: keep this in sync with the routes under app/.
@@ -37,6 +38,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ['/glossary', 0.5, 'monthly'],
     // Research
     ['/research', 0.9, 'monthly'],
+    ['/research/timing', 0.8, 'monthly'],
+    ['/research/compare', 0.8, 'monthly'],
     ['/surveys', 0.8, 'weekly'],
     ['/papers', 0.7, 'weekly'],
     ['/anomalies', 0.8, 'weekly'],
@@ -61,6 +64,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   // Research factor pages (statically known).
   const factorRoutes = FACTORS.map(f => entry(`/research/${f.slug}`, 0.8, 'monthly', now))
+  const replicationRoutes = studyNames.map(name => entry('/replications/' + name, 0.8, 'monthly', now))
 
   // DB-backed public content.
   let cohortRoutes: MetadataRoute.Sitemap = []
@@ -92,7 +96,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   }
 
   return [
-    ...staticRoutes, ...lectureRoutes, ...factorRoutes,
+    ...staticRoutes, ...lectureRoutes, ...factorRoutes, ...replicationRoutes,
     ...cohortRoutes, ...profileRoutes, ...surveyRoutes, ...projectRoutes,
   ]
 }

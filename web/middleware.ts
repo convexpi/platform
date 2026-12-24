@@ -27,7 +27,9 @@ export async function middleware(request: NextRequest) {
   const isProtected = protectedPaths.some(p => request.nextUrl.pathname.startsWith(p))
 
   if (isProtected && !user) {
-    return NextResponse.redirect(new URL('/login', request.url))
+    const destination = new URL('/login', request.url)
+    if (request.nextUrl.pathname.startsWith('/classroom/')) destination.searchParams.set('next', request.nextUrl.pathname)
+    return NextResponse.redirect(destination)
   }
 
   return supabaseResponse

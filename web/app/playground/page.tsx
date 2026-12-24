@@ -1,3 +1,6 @@
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { STUDIES, studyData } from '@/lib/studies'
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { Playground } from './playground-client'
@@ -7,7 +10,7 @@ export const revalidate = 3600
 export const metadata: Metadata = {
   title: 'Playground — ConvexPi',
   description:
-    'Run real factor strategies in your browser on Ken-French data, and test out of sample whether the published edge survived.',
+    'Reconstruct four long–short portfolios using Kenneth French data and compare two historical periods in Python.',
 }
 
 type Result = { name: string; title: string; oos_sharpe: number; verdict: string }
@@ -30,26 +33,38 @@ async function loadResults(): Promise<Result[]> {
   }
 }
 
-export default async function PlaygroundPage() {
+export default async function PlaygroundPage({ searchParams }: {
+  searchParams: Promise<{ example?: string; split?: string; bps?: string }>
+}) {
+  const { example, split, bps } = await searchParams
+  const examples = Object.fromEntries(STUDIES.map(({ id }) => {
+    let source = readFileSync(join(process.cwd(), 'public', 'research', id + '.py'), 'utf8')
+    if (id === example) {
+      const pub = studyData(id, false).split
+      if ([pub, pub + 1, pub + 10].includes(Number(split))) {
+        source = source.replace('split_year = ' + pub, 'split_year = ' + Number(split))
+      }
+      if (id === 'industry' && bps === '10') source = source.replace('cost_bps = 0', 'cost_bps = 10')
+    }
+    return [id, source]
+  }))
   const featured = (await loadResults()).slice(0, 6)
   return (
     <div className="container mx-auto px-4 py-10 max-w-3xl">
       <div className="mb-6">
         <h1 className="text-3xl font-bold mb-2">Playground</h1>
         <p className="text-muted-foreground leading-relaxed">
-          Real strategy replications, executed in your browser. Each example <em>recomputes</em> the
+          Real strategy replications, executed in your browser. Each example recomputes the
           strategy from its building blocks — reconstructing the Fama-French factors from the
           underlying size/value/momentum portfolios, or forming a long-short book by ranking
-          industries each month — rather than reading a finished factor off the shelf. It checks the
-          reconstruction against the published series, then splits at the paper&apos;s publication
-          year (the McLean &amp; Pontiff test) to ask: <em>did the edge survive out of sample?</em>
+          industries each month. Compare the two periods around a paper’s publication year in the
+          <Link className="underline" href="/research"> research library</Link> or edit the code here.
         </p>
       </div>
-      <Playground />
+      <Playground key={JSON.stringify([example, split, bps])} examples={examples} initial={example} />
       <p className="mt-6 text-xs text-muted-foreground leading-relaxed">
-        Everything runs client-side via Pyodide on real Ken-French data — edit the code and re-run.
-        For a full end-to-end replication on freshly downloaded data (including true single-name
-        cross-sectional strategies), use the <strong>Open in Colab</strong> link on each example.
+        The examples use the same data files as the research library. Each Colab link opens a related
+        notebook with its own data and settings. Changes here stay in this browser.
       </p>
 
       {featured.length > 0 && (
@@ -75,7 +90,7 @@ export default async function PlaygroundPage() {
             ))}
           </div>
           <p className="mt-3 text-xs text-muted-foreground">
-            Verified, out-of-sample-scored replications of canonical strategies — runnable in Colab,
+            Historical comparisons from the replication library,
             open to your <Link href="/replications" className="underline underline-offset-4 hover:text-foreground">contributions</Link>.
           </p>
         </div>

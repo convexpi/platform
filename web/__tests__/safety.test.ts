@@ -109,6 +109,12 @@ describe('hasMyStrategy()', () => {
 // ---------------------------------------------------------------------------
 
 describe('validateSubmission()', () => {
+  it('allows a predict helper when on_day supplies weights', () => {
+    expect(validateSubmission(VALID_CODE + '\n    def predict(self, x): return x').ok).toBe(true)
+    const inherited = 'class MyStrategy(LongShortRank):\n    def predict(self, x): return x'
+    expect(validateSubmission(inherited).ok).toBe(true)
+  })
+
   it('accepts valid code', () => {
     const result = validateSubmission(VALID_CODE)
     expect(result.ok).toBe(true)

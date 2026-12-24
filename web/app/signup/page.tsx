@@ -1,8 +1,7 @@
 'use client'
 
 import { useState } from 'react'
-import Link from 'next/link'
-import { useRouter } from 'next/navigation'
+import { AuthSwitch, authDestination } from '@/components/auth-switch'
 import { createClient } from '@/lib/supabase/client'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -10,12 +9,12 @@ import { Label } from '@/components/ui/label'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 
 export default function SignupPage() {
-  const router = useRouter()
   const [email, setEmail] = useState('')
   const [username, setUsername] = useState('')
   const [password, setPassword] = useState('')
   const [agreed, setAgreed] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [confirmation, setConfirmation] = useState(false)
   const [loading, setLoading] = useState(false)
   const supabase = createClient()
 
@@ -24,17 +23,23 @@ export default function SignupPage() {
     if (!agreed) return
     setLoading(true)
     setError(null)
-    const { error } = await supabase.auth.signUp({
+    const { data, error } = await supabase.auth.signUp({
       email,
       password,
-      options: { data: { username, display_name: username } },
+      options: {
+        data: { username, display_name: username },
+        emailRedirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(authDestination())}`,
+      },
     })
     if (error) {
       setError(error.message)
       setLoading(false)
+    } else if (!data.session) {
+      setConfirmation(true)
+      setLoading(false)
     } else {
-      router.push('/dashboard')
-      router.refresh()
+      // A prefetched dashboard can hold the signed-out redirect. Send the new cookies.
+      window.location.replace(authDestination())
     }
   }
 
@@ -42,9 +47,17 @@ export default function SignupPage() {
     if (!agreed) return
     await supabase.auth.signInWithOAuth({
       provider: 'github',
-      options: { redirectTo: `${window.location.origin}/auth/callback` },
+      options: { redirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(authDestination())}` },
     })
   }
+
+  if (confirmation) return (
+    <div className="container mx-auto max-w-sm px-4 py-24">
+      <h1 className="text-xl font-semibold">Check your email</h1>
+      <p role="status" className="mt-3">Follow the confirmation link to finish signing up.</p>
+      <p className="mt-4"><AuthSwitch href="/login">Sign in</AuthSwitch></p>
+    </div>
+  )
 
   return (
     <div className="container mx-auto px-4 py-24 flex justify-center">
@@ -119,7 +132,7 @@ export default function SignupPage() {
                 {loading ? 'Creating account…' : 'Create account'}
               </Button>
               <p className="text-center text-sm text-muted-foreground">
-                Have an account? <Link href="/login" className="underline">Sign in</Link>
+                Have an account? <AuthSwitch href="/login">Sign in</AuthSwitch>
               </p>
             </form>
           </div>

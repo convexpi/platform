@@ -1,0 +1,951 @@
+[
+  {
+    "name": "amihud_illiquidity",
+    "title": "Amihud illiquidity",
+    "paper_title": "Illiquidity and Stock Returns: Cross-Section and Time-Series Effects",
+    "paper_doi": "10.1016/S1386-4181(01)00024-6",
+    "pub_year": 2002,
+    "authors": [
+      "ConvexPi"
+    ],
+    "frequency": "monthly",
+    "cost_model": {
+      "method": "average_turnover",
+      "cost_bps": 10.0,
+      "rebalances_per_year": 12.0
+    },
+    "start": "2000-02-29",
+    "end": "2026-11-30",
+    "in_sample_sharpe": 1.554,
+    "oos_sharpe": 0.691,
+    "recent_sharpe": 0.364,
+    "oos_max_drawdown": -0.151,
+    "sharpe_decay": 0.556,
+    "turnover": 0.397,
+    "net_oos_sharpe": 0.599,
+    "caveat": "Even in this fixed basket of large, liquid Yahoo survivors the premium shows up (the relatively less-liquid large caps earn it) and then decays post-publication \u2014 the McLean-Pontiff pattern. Two honest catches: it is survivorship-biased and **gross of costs**, and the irony of this strategy is that its long leg holds the least-liquid names, which are the most expensive to trade \u2014 the very impact the premium compensates for \u2014 so net returns are materially lower than gross. The full effect is larger in small/micro caps (the paper's CRSP universe), beyond free data.",
+    "online": true,
+    "verdict": "decayed",
+    "inputs": [
+      {
+        "source": "yfinance:AAPL MSFT JNJ JPM XOM PG KO PEP WMT HD MCD DIS CSCO INTC ORCL IBM CVX MRK PFE T VZ BA CAT GE MMM HON UNH ABT TXN QCOM AMGN GILD LOW COST TGT SBUX NKE MDT BMY LLY DUK SO NEE WFC BAC C GS USB AXP MO CL KMB GD LMT RTX ADP",
+        "frequency": "daily",
+        "first": "2000-01-03",
+        "last": "2026-12-18",
+        "observations": 6782,
+        "sha256": "3d02bc6a956e32a9114506e4a6b9067c94ff58f229173dff1e7d72a2380de259",
+        "downloaded_at": "2026-12-20T17:13:04+00:00"
+      }
+    ],
+    "revision": "0a7b3205a68ca9343648294f2453dd9cc7241b9e-dirty",
+    "code_sha256": "9f09b2c33ad93782e93ff792bddfd0e8b0c394d59176d98ac4f7d1125a7fec4f",
+    "module": "amihud_illiquidity",
+    "calculated_at": "2026-12-20T17:13:17+00:00",
+    "osap_acronym": null,
+    "osap_correlation": null,
+    "replication_quality": "unverified"
+  },
+  {
+    "name": "ang_idiosyncratic_volatility",
+    "title": "Idiosyncratic volatility puzzle",
+    "paper_title": "The Cross-Section of Volatility and Expected Returns",
+    "paper_doi": "10.1111/j.1540-6261.2006.00836.x",
+    "pub_year": 2006,
+    "authors": [
+      "ConvexPi"
+    ],
+    "frequency": "monthly",
+    "cost_model": null,
+    "start": "1963-07-01",
+    "end": "2026-10-01",
+    "in_sample_sharpe": 0.161,
+    "oos_sharpe": -0.046,
+    "recent_sharpe": -0.205,
+    "oos_max_drawdown": -0.833,
+    "sharpe_decay": 1.283,
+    "turnover": null,
+    "net_oos_sharpe": null,
+    "caveat": "Univariate residual-variance sort (value-weighted quintiles). The puzzle is stronger with equal weighting and among small, illiquid names; this is the value-weighted spread, gross of transaction costs.",
+    "online": false,
+    "verdict": "dormant",
+    "inputs": [
+      {
+        "source": "kenfrench:Portfolios_Formed_on_RESVAR",
+        "frequency": "monthly",
+        "first": "1963-07-01",
+        "last": "2026-10-01",
+        "observations": 760,
+        "sha256": "2ce16552f33bb2d24c341eb07a1a3cf3719ac19a02c5b307536f3878e3bde523",
+        "downloaded_at": "2026-12-20T17:06:41+00:00"
+      }
+    ],
+    "revision": "0a7b3205a68ca9343648294f2453dd9cc7241b9e-dirty",
+    "code_sha256": "9f09b2c33ad93782e93ff792bddfd0e8b0c394d59176d98ac4f7d1125a7fec4f",
+    "module": "ang_idiosyncratic_volatility",
+    "calculated_at": "2026-12-20T17:13:17+00:00",
+    "osap_acronym": "IdioVol3F",
+    "osap_correlation": 0.928,
+    "replication_quality": "clear"
+  },
+  {
+    "name": "asness_moskowitz_pedersen_asset_momentum",
+    "title": "Asset-class momentum",
+    "paper_title": "Value and Momentum Everywhere",
+    "paper_doi": "10.1111/jofi.12021",
+    "pub_year": 2013,
+    "authors": [
+      "ConvexPi"
+    ],
+    "frequency": "monthly",
+    "cost_model": null,
+    "start": "2005-01-31",
+    "end": "2026-11-30",
+    "in_sample_sharpe": 0.275,
+    "oos_sharpe": 0.576,
+    "recent_sharpe": 0.3,
+    "oos_max_drawdown": -0.181,
+    "sharpe_decay": -1.096,
+    "turnover": null,
+    "net_oos_sharpe": null,
+    "caveat": "Cross-sectional 12-1 momentum across a fixed ETF basket (histories begin mid-2000s, so the sample is short), a practical proxy for the paper's broad cross-asset universe; gross of transaction costs.",
+    "online": true,
+    "verdict": "alive",
+    "inputs": [
+      {
+        "source": "yfinance:SPY EFA EEM TLT IEF LQD HYG GLD DBC VNQ UUP FXE",
+        "frequency": "daily",
+        "first": "2004-01-02",
+        "last": "2026-12-18",
+        "observations": 5778,
+        "sha256": "d678aa7102809135b14381e07aa4940dac74c8fb5c279b2422b39018c4a0375c",
+        "downloaded_at": "2026-12-20T17:13:06+00:00"
+      }
+    ],
+    "revision": "0a7b3205a68ca9343648294f2453dd9cc7241b9e-dirty",
+    "code_sha256": "9f09b2c33ad93782e93ff792bddfd0e8b0c394d59176d98ac4f7d1125a7fec4f",
+    "module": "asness_moskowitz_pedersen_asset_momentum",
+    "calculated_at": "2026-12-20T17:13:17+00:00",
+    "osap_acronym": null,
+    "osap_correlation": null,
+    "replication_quality": "unverified"
+  },
+  {
+    "name": "bali_cakici_whitelaw_max",
+    "title": "MAX effect (lottery stocks)",
+    "paper_title": "Maxing Out: Stocks as Lotteries and the Cross-Section of Expected Returns",
+    "paper_doi": "10.1016/j.jfineco.2010.08.014",
+    "pub_year": 2011,
+    "authors": [
+      "ConvexPi"
+    ],
+    "frequency": "monthly",
+    "cost_model": {
+      "method": "average_turnover",
+      "cost_bps": 10.0,
+      "rebalances_per_year": 12.0
+    },
+    "start": "2000-02-29",
+    "end": "2026-11-30",
+    "in_sample_sharpe": -0.112,
+    "oos_sharpe": -0.242,
+    "recent_sharpe": -0.331,
+    "oos_max_drawdown": -0.672,
+    "sharpe_decay": null,
+    "turnover": 1.161,
+    "net_oos_sharpe": -0.423,
+    "caveat": "Uses a fixed basket of surviving Yahoo Finance large caps (history since ~2000), not the paper's full CRSP universe, so it is survivorship-biased and understates the effect, which is strongest in small, illiquid names. A faithful-but-limited proxy; gross of transaction costs.",
+    "online": true,
+    "verdict": "dormant",
+    "inputs": [
+      {
+        "source": "yfinance:AAPL MSFT JNJ JPM XOM PG KO PEP WMT HD MCD DIS CSCO INTC ORCL IBM CVX MRK PFE T VZ BA CAT GE MMM HON UNH ABT TXN QCOM AMGN GILD LOW COST TGT SBUX NKE MDT BMY LLY DUK SO NEE WFC BAC C GS USB AXP MO CL KMB GD LMT RTX ADP",
+        "frequency": "daily",
+        "first": "2000-01-03",
+        "last": "2026-12-18",
+        "observations": 6782,
+        "sha256": "3d02bc6a956e32a9114506e4a6b9067c94ff58f229173dff1e7d72a2380de259",
+        "downloaded_at": "2026-12-20T17:13:04+00:00"
+      }
+    ],
+    "revision": "0a7b3205a68ca9343648294f2453dd9cc7241b9e-dirty",
+    "code_sha256": "9f09b2c33ad93782e93ff792bddfd0e8b0c394d59176d98ac4f7d1125a7fec4f",
+    "module": "bali_cakici_whitelaw_max",
+    "calculated_at": "2026-12-20T17:13:17+00:00",
+    "osap_acronym": null,
+    "osap_correlation": null,
+    "replication_quality": "unverified"
+  },
+  {
+    "name": "basu_earnings_yield",
+    "title": "Earnings yield (P/E effect)",
+    "paper_title": "Investment Performance of Common Stocks in Relation to Their Price-Earnings Ratios",
+    "paper_doi": "10.1111/j.1540-6261.1977.tb01979.x",
+    "pub_year": 1977,
+    "authors": [
+      "ConvexPi"
+    ],
+    "frequency": "monthly",
+    "cost_model": null,
+    "start": "1951-07-01",
+    "end": "2026-10-01",
+    "in_sample_sharpe": 0.737,
+    "oos_sharpe": 0.255,
+    "recent_sharpe": -0.053,
+    "oos_max_drawdown": -0.489,
+    "sharpe_decay": 0.654,
+    "turnover": null,
+    "net_oos_sharpe": null,
+    "caveat": "Univariate earnings-yield sort (value-weighted quintiles); firms with negative earnings are excluded from the sort. Overlaps with the book-to-market value factor; gross of transaction costs.",
+    "online": false,
+    "verdict": "dormant",
+    "inputs": [
+      {
+        "source": "kenfrench:Portfolios_Formed_on_E-P",
+        "frequency": "monthly",
+        "first": "1951-07-01",
+        "last": "2026-10-01",
+        "observations": 904,
+        "sha256": "f600f94485297aa157747dc78f29585c7860deff373824a879dd34bcb9e30608",
+        "downloaded_at": "2026-12-20T17:06:40+00:00"
+      }
+    ],
+    "revision": "0a7b3205a68ca9343648294f2453dd9cc7241b9e-dirty",
+    "code_sha256": "9f09b2c33ad93782e93ff792bddfd0e8b0c394d59176d98ac4f7d1125a7fec4f",
+    "module": "basu_earnings_yield",
+    "calculated_at": "2026-12-20T17:13:17+00:00",
+    "osap_acronym": "EP",
+    "osap_correlation": 0.678,
+    "replication_quality": "partial"
+  },
+  {
+    "name": "cooper_gulen_schill_investment",
+    "title": "Investment (CMA)",
+    "paper_title": "Asset Growth and the Cross-Section of Stock Returns",
+    "paper_doi": "10.1111/j.1540-6261.2008.01370.x",
+    "pub_year": 2008,
+    "authors": [
+      "ConvexPi"
+    ],
+    "frequency": "daily",
+    "cost_model": null,
+    "start": "1963-07-01",
+    "end": "2026-10-30",
+    "in_sample_sharpe": 0.707,
+    "oos_sharpe": 0.097,
+    "recent_sharpe": 0.05,
+    "oos_max_drawdown": -0.294,
+    "sharpe_decay": 0.862,
+    "turnover": null,
+    "net_oos_sharpe": null,
+    "caveat": null,
+    "online": false,
+    "verdict": "decayed",
+    "inputs": [
+      {
+        "source": "kenfrench:6_Portfolios_ME_INV_2x3_daily",
+        "frequency": "daily",
+        "first": "1963-07-01",
+        "last": "2026-10-30",
+        "observations": 15940,
+        "sha256": "6c17b360eff8145f58ee9539c976997219347747940472b2fd0140266b1f85fb",
+        "downloaded_at": "2026-12-20T17:06:35+00:00"
+      }
+    ],
+    "revision": "0a7b3205a68ca9343648294f2453dd9cc7241b9e-dirty",
+    "code_sha256": "9f09b2c33ad93782e93ff792bddfd0e8b0c394d59176d98ac4f7d1125a7fec4f",
+    "module": "cooper_gulen_schill_investment",
+    "calculated_at": "2026-12-20T17:13:17+00:00",
+    "osap_acronym": "AssetGrowth",
+    "osap_correlation": 0.376,
+    "replication_quality": "weak"
+  },
+  {
+    "name": "debondt_thaler_long_term_reversal",
+    "title": "Long-term reversal",
+    "paper_title": "Does the Stock Market Overreact?",
+    "paper_doi": "10.1111/j.1540-6261.1985.tb05004.x",
+    "pub_year": 1985,
+    "authors": [
+      "ConvexPi"
+    ],
+    "frequency": "daily",
+    "cost_model": null,
+    "start": "1930-03-20",
+    "end": "2026-10-30",
+    "in_sample_sharpe": 0.204,
+    "oos_sharpe": 0.08,
+    "recent_sharpe": -0.091,
+    "oos_max_drawdown": -0.588,
+    "sharpe_decay": 0.607,
+    "turnover": null,
+    "net_oos_sharpe": null,
+    "caveat": null,
+    "online": false,
+    "verdict": "dormant",
+    "inputs": [
+      {
+        "source": "kenfrench:6_Portfolios_ME_Prior_60_13_daily",
+        "frequency": "daily",
+        "first": "1930-03-20",
+        "last": "2026-10-30",
+        "observations": 25259,
+        "sha256": "59ed2cbd3eb0f30f130bcbf679b1b829a911965afe2a72464a33d34e5b9fdcb9",
+        "downloaded_at": "2026-12-20T17:06:39+00:00"
+      }
+    ],
+    "revision": "0a7b3205a68ca9343648294f2453dd9cc7241b9e-dirty",
+    "code_sha256": "9f09b2c33ad93782e93ff792bddfd0e8b0c394d59176d98ac4f7d1125a7fec4f",
+    "module": "debondt_thaler_long_term_reversal",
+    "calculated_at": "2026-12-20T17:13:17+00:00",
+    "osap_acronym": "LRreversal",
+    "osap_correlation": 0.67,
+    "replication_quality": "partial"
+  },
+  {
+    "name": "fama_french_hml",
+    "title": "Value (HML)",
+    "paper_title": "Common Risk Factors in the Returns on Stocks and Bonds",
+    "paper_doi": "10.1016/0304-405x(93)90023-5",
+    "pub_year": 1993,
+    "authors": [
+      "ConvexPi"
+    ],
+    "frequency": "daily",
+    "cost_model": null,
+    "start": "1926-07-01",
+    "end": "2026-10-30",
+    "in_sample_sharpe": 0.489,
+    "oos_sharpe": 0.213,
+    "recent_sharpe": 0.031,
+    "oos_max_drawdown": -0.562,
+    "sharpe_decay": 0.564,
+    "turnover": null,
+    "net_oos_sharpe": null,
+    "caveat": null,
+    "online": false,
+    "verdict": "decayed",
+    "inputs": [
+      {
+        "source": "kenfrench:6_Portfolios_2x3_daily",
+        "frequency": "daily",
+        "first": "1926-07-01",
+        "last": "2026-10-30",
+        "observations": 26360,
+        "sha256": "9b572d9932e5551d3b06e9d93685ccb801e15abb8eb971c4b188c0935c33f614",
+        "downloaded_at": "2026-12-20T17:06:34+00:00"
+      }
+    ],
+    "revision": "0a7b3205a68ca9343648294f2453dd9cc7241b9e-dirty",
+    "code_sha256": "9f09b2c33ad93782e93ff792bddfd0e8b0c394d59176d98ac4f7d1125a7fec4f",
+    "module": "fama_french_hml",
+    "calculated_at": "2026-12-20T17:13:17+00:00",
+    "osap_acronym": "BM",
+    "osap_correlation": 0.554,
+    "replication_quality": "partial"
+  },
+  {
+    "name": "fama_french_op_profitability",
+    "title": "Operating profitability (RMW)",
+    "paper_title": "A five-factor asset pricing model",
+    "paper_doi": "10.1016/j.jfineco.2014.10.010",
+    "pub_year": 2015,
+    "authors": [
+      "ConvexPi"
+    ],
+    "frequency": "monthly",
+    "cost_model": null,
+    "start": "1963-07-01",
+    "end": "2026-10-01",
+    "in_sample_sharpe": 0.24,
+    "oos_sharpe": 0.2,
+    "recent_sharpe": 0.184,
+    "oos_max_drawdown": -0.48,
+    "sharpe_decay": 0.166,
+    "turnover": null,
+    "net_oos_sharpe": null,
+    "caveat": "Univariate operating-profitability sort (value-weighted quintiles). Related to Novy-Marx gross profitability but a distinct accounting measure; overlaps the quality complex. Gross of transaction costs.",
+    "online": false,
+    "verdict": "weak",
+    "inputs": [
+      {
+        "source": "kenfrench:Portfolios_Formed_on_OP",
+        "frequency": "monthly",
+        "first": "1963-07-01",
+        "last": "2026-10-01",
+        "observations": 760,
+        "sha256": "7e8bcaab4a612fa776e0bfe4fc95cec34c97b804b459f1ed4c6e3a7560875c67",
+        "downloaded_at": "2026-12-20T17:06:41+00:00"
+      }
+    ],
+    "revision": "0a7b3205a68ca9343648294f2453dd9cc7241b9e-dirty",
+    "code_sha256": "9f09b2c33ad93782e93ff792bddfd0e8b0c394d59176d98ac4f7d1125a7fec4f",
+    "module": "fama_french_profitability",
+    "calculated_at": "2026-12-20T17:13:17+00:00",
+    "osap_acronym": null,
+    "osap_correlation": null,
+    "replication_quality": "unverified"
+  },
+  {
+    "name": "fama_french_smb",
+    "title": "Size (SMB)",
+    "paper_title": "The Relationship Between Return and Market Value of Common Stocks",
+    "paper_doi": "10.1016/0304-405x(81)90018-0",
+    "pub_year": 1981,
+    "authors": [
+      "ConvexPi"
+    ],
+    "frequency": "daily",
+    "cost_model": null,
+    "start": "1926-07-01",
+    "end": "2026-10-30",
+    "in_sample_sharpe": 0.197,
+    "oos_sharpe": -0.02,
+    "recent_sharpe": -0.161,
+    "oos_max_drawdown": -0.612,
+    "sharpe_decay": 1.104,
+    "turnover": null,
+    "net_oos_sharpe": null,
+    "caveat": null,
+    "online": false,
+    "verdict": "dormant",
+    "inputs": [
+      {
+        "source": "kenfrench:6_Portfolios_2x3_daily",
+        "frequency": "daily",
+        "first": "1926-07-01",
+        "last": "2026-10-30",
+        "observations": 26360,
+        "sha256": "9b572d9932e5551d3b06e9d93685ccb801e15abb8eb971c4b188c0935c33f614",
+        "downloaded_at": "2026-12-20T17:06:34+00:00"
+      }
+    ],
+    "revision": "0a7b3205a68ca9343648294f2453dd9cc7241b9e-dirty",
+    "code_sha256": "9f09b2c33ad93782e93ff792bddfd0e8b0c394d59176d98ac4f7d1125a7fec4f",
+    "module": "fama_french_smb",
+    "calculated_at": "2026-12-20T17:13:17+00:00",
+    "osap_acronym": "Size",
+    "osap_correlation": 0.631,
+    "replication_quality": "partial"
+  },
+  {
+    "name": "frazzini_pedersen_bab",
+    "title": "Betting against beta",
+    "paper_title": "Betting Against Beta",
+    "paper_doi": "10.1016/j.jfineco.2013.10.005",
+    "pub_year": 2014,
+    "authors": [
+      "ConvexPi"
+    ],
+    "frequency": "monthly",
+    "cost_model": null,
+    "start": "1966-07-01",
+    "end": "2026-10-01",
+    "in_sample_sharpe": 0.289,
+    "oos_sharpe": 0.124,
+    "recent_sharpe": -0.046,
+    "oos_max_drawdown": -0.625,
+    "sharpe_decay": 0.57,
+    "turnover": null,
+    "net_oos_sharpe": null,
+    "caveat": "Beta-rescaling uses a simple rolling 60-month market beta of each leg, not the paper's exact (1-year vol x 5-year correlation) estimator, and rescales the two quintile legs rather than every security. Gross of the (high) financing and turnover costs that leverage entails.",
+    "online": false,
+    "verdict": "dormant",
+    "inputs": [
+      {
+        "source": "kenfrench:Portfolios_Formed_on_BETA",
+        "frequency": "monthly",
+        "first": "1963-07-01",
+        "last": "2026-10-01",
+        "observations": 760,
+        "sha256": "1d62c594307fd8e019d1445ea566fcaa4f9f81236f1c20b2bef6ac3e3b1d5660",
+        "downloaded_at": "2026-12-20T17:06:40+00:00"
+      },
+      {
+        "source": "kenfrench:F-F_Research_Data_Factors",
+        "frequency": "monthly",
+        "first": "1926-07-01",
+        "last": "2026-10-01",
+        "observations": 1204,
+        "sha256": "b35e2c9981c6e3ceb4438931de76573722ca1b46eebeacc78cf17487dc37e7da",
+        "downloaded_at": "2026-12-20T17:06:40+00:00"
+      }
+    ],
+    "revision": "0a7b3205a68ca9343648294f2453dd9cc7241b9e-dirty",
+    "code_sha256": "9f09b2c33ad93782e93ff792bddfd0e8b0c394d59176d98ac4f7d1125a7fec4f",
+    "module": "frazzini_pedersen_bab",
+    "calculated_at": "2026-12-20T17:13:17+00:00",
+    "osap_acronym": "BetaFP",
+    "osap_correlation": -0.413,
+    "replication_quality": "partial"
+  },
+  {
+    "name": "gatev_pairs_trading",
+    "title": "Pairs trading (distance)",
+    "paper_title": "Pairs Trading: Performance of a Relative-Value Arbitrage Rule",
+    "paper_doi": "10.1093/rfs/hhj020",
+    "pub_year": 2006,
+    "authors": [
+      "ConvexPi"
+    ],
+    "frequency": "daily",
+    "cost_model": null,
+    "start": "2001-01-03",
+    "end": "2026-12-18",
+    "in_sample_sharpe": -0.046,
+    "oos_sharpe": 0.107,
+    "recent_sharpe": -0.023,
+    "oos_max_drawdown": -0.221,
+    "sharpe_decay": null,
+    "turnover": null,
+    "net_oos_sharpe": null,
+    "caveat": "Distance method on a fixed large-cap Yahoo basket (history since ~2000), not the paper's full CRSP universe, so it is survivorship-biased and understates an effect that lives in smaller names; equal-weight long/short per pair, gross of the high transaction costs pairs trading incurs.",
+    "online": true,
+    "verdict": "dormant",
+    "inputs": [
+      {
+        "source": "yfinance:AAPL MSFT JNJ JPM XOM PG KO PEP WMT HD MCD DIS CSCO INTC ORCL IBM CVX MRK PFE T VZ BA CAT GE MMM HON UNH ABT TXN QCOM AMGN GILD LOW COST TGT SBUX NKE MDT BMY LLY DUK SO NEE WFC BAC C GS USB AXP MO CL KMB GD LMT RTX ADP",
+        "frequency": "daily",
+        "first": "2000-01-03",
+        "last": "2026-12-18",
+        "observations": 6782,
+        "sha256": "3d02bc6a956e32a9114506e4a6b9067c94ff58f229173dff1e7d72a2380de259",
+        "downloaded_at": "2026-12-20T17:13:04+00:00"
+      }
+    ],
+    "revision": "0a7b3205a68ca9343648294f2453dd9cc7241b9e-dirty",
+    "code_sha256": "9f09b2c33ad93782e93ff792bddfd0e8b0c394d59176d98ac4f7d1125a7fec4f",
+    "module": "gatev_pairs_trading",
+    "calculated_at": "2026-12-20T17:13:17+00:00",
+    "osap_acronym": null,
+    "osap_correlation": null,
+    "replication_quality": "unverified"
+  },
+  {
+    "name": "george_hwang_52week_high",
+    "title": "52-week high momentum",
+    "paper_title": "The 52-Week High and Momentum Investing",
+    "paper_doi": "10.1111/j.1540-6261.2004.00695.x",
+    "pub_year": 2004,
+    "authors": [
+      "ConvexPi"
+    ],
+    "frequency": "monthly",
+    "cost_model": {
+      "method": "average_turnover",
+      "cost_bps": 10.0,
+      "rebalances_per_year": 12.0
+    },
+    "start": "2000-11-30",
+    "end": "2026-11-30",
+    "in_sample_sharpe": -0.403,
+    "oos_sharpe": -0.258,
+    "recent_sharpe": -0.236,
+    "oos_max_drawdown": -0.8,
+    "sharpe_decay": null,
+    "turnover": 0.761,
+    "net_oos_sharpe": -0.365,
+    "caveat": "Comes out negative on this fixed large-cap Yahoo basket (survivors since ~2000): cross-sectional momentum *reverses* here \u2014 plain 12-1 momentum is also negative on this basket while 1-month reversal is positive \u2014 so a momentum-family effect like the 52-week high does not replicate on a narrow large-cap universe. The effect lives in the broad CRSP cross-section (especially smaller names); see the Jegadeesh-Titman momentum replication (Ken French) for momentum on a full universe. An honest data-access limitation, not a failed method. Survivorship-biased, gross of transaction costs; nearness uses split/dividend-adjusted prices.",
+    "online": true,
+    "verdict": "dormant",
+    "inputs": [
+      {
+        "source": "yfinance:AAPL MSFT JNJ JPM XOM PG KO PEP WMT HD MCD DIS CSCO INTC ORCL IBM CVX MRK PFE T VZ BA CAT GE MMM HON UNH ABT TXN QCOM AMGN GILD LOW COST TGT SBUX NKE MDT BMY LLY DUK SO NEE WFC BAC C GS USB AXP MO CL KMB GD LMT RTX ADP",
+        "frequency": "daily",
+        "first": "2000-01-03",
+        "last": "2026-12-18",
+        "observations": 6782,
+        "sha256": "3d02bc6a956e32a9114506e4a6b9067c94ff58f229173dff1e7d72a2380de259",
+        "downloaded_at": "2026-12-20T17:13:04+00:00"
+      }
+    ],
+    "revision": "0a7b3205a68ca9343648294f2453dd9cc7241b9e-dirty",
+    "code_sha256": "9f09b2c33ad93782e93ff792bddfd0e8b0c394d59176d98ac4f7d1125a7fec4f",
+    "module": "george_hwang_52week_high",
+    "calculated_at": "2026-12-20T17:13:17+00:00",
+    "osap_acronym": null,
+    "osap_correlation": null,
+    "replication_quality": "unverified"
+  },
+  {
+    "name": "jegadeesh_short_term_reversal",
+    "title": "Short-term reversal",
+    "paper_title": "Evidence of Predictable Behavior of Security Returns",
+    "paper_doi": "10.1111/j.1540-6261.1990.tb05110.x",
+    "pub_year": 1990,
+    "authors": [
+      "ConvexPi"
+    ],
+    "frequency": "daily",
+    "cost_model": null,
+    "start": "1926-01-26",
+    "end": "2026-10-30",
+    "in_sample_sharpe": 5.109,
+    "oos_sharpe": 1.239,
+    "recent_sharpe": 0.369,
+    "oos_max_drawdown": -0.361,
+    "sharpe_decay": 0.758,
+    "turnover": null,
+    "net_oos_sharpe": null,
+    "caveat": "Extremely high turnover and heavily driven by microstructure (bid-ask bounce). The gross Sharpe shown is not achievable net of realistic transaction costs.",
+    "online": false,
+    "verdict": "decayed",
+    "inputs": [
+      {
+        "source": "kenfrench:6_Portfolios_ME_Prior_1_0_daily",
+        "frequency": "daily",
+        "first": "1926-01-26",
+        "last": "2026-10-30",
+        "observations": 26489,
+        "sha256": "ae6eecd5099f55fc9db05326d965dea9edff7740615b74dc6a629665f6fd4e79",
+        "downloaded_at": "2026-12-20T17:06:39+00:00"
+      }
+    ],
+    "revision": "0a7b3205a68ca9343648294f2453dd9cc7241b9e-dirty",
+    "code_sha256": "9f09b2c33ad93782e93ff792bddfd0e8b0c394d59176d98ac4f7d1125a7fec4f",
+    "module": "jegadeesh_short_term_reversal",
+    "calculated_at": "2026-12-20T17:13:17+00:00",
+    "osap_acronym": "STreversal",
+    "osap_correlation": 0.443,
+    "replication_quality": "partial"
+  },
+  {
+    "name": "jegadeesh_titman_momentum",
+    "title": "Momentum (WML)",
+    "paper_title": "Returns to Buying Winners and Selling Losers",
+    "paper_doi": "10.1111/j.1540-6261.1993.tb04702.x",
+    "pub_year": 1993,
+    "authors": [
+      "ConvexPi"
+    ],
+    "frequency": "daily",
+    "cost_model": null,
+    "start": "1926-11-03",
+    "end": "2026-10-30",
+    "in_sample_sharpe": 0.622,
+    "oos_sharpe": 0.343,
+    "recent_sharpe": 0.103,
+    "oos_max_drawdown": -0.633,
+    "sharpe_decay": 0.449,
+    "turnover": null,
+    "net_oos_sharpe": null,
+    "caveat": null,
+    "online": false,
+    "verdict": "alive",
+    "inputs": [
+      {
+        "source": "kenfrench:6_Portfolios_ME_Prior_12_2_daily",
+        "frequency": "daily",
+        "first": "1926-11-03",
+        "last": "2026-10-30",
+        "observations": 26259,
+        "sha256": "5f4b005aba858f2215d601355c045247c9d877f019fb1fba443a2a08393356c3",
+        "downloaded_at": "2026-12-20T17:06:39+00:00"
+      }
+    ],
+    "revision": "0a7b3205a68ca9343648294f2453dd9cc7241b9e-dirty",
+    "code_sha256": "9f09b2c33ad93782e93ff792bddfd0e8b0c394d59176d98ac4f7d1125a7fec4f",
+    "module": "jegadeesh_titman_momentum",
+    "calculated_at": "2026-12-20T17:13:17+00:00",
+    "osap_acronym": "Mom12m",
+    "osap_correlation": 0.738,
+    "replication_quality": "clear"
+  },
+  {
+    "name": "lakonishok_cashflow_yield",
+    "title": "Cash-flow yield (value)",
+    "paper_title": "Contrarian Investment, Extrapolation, and Risk",
+    "paper_doi": "10.1111/j.1540-6261.1994.tb04772.x",
+    "pub_year": 1994,
+    "authors": [
+      "ConvexPi"
+    ],
+    "frequency": "monthly",
+    "cost_model": null,
+    "start": "1951-07-01",
+    "end": "2026-10-01",
+    "in_sample_sharpe": 0.579,
+    "oos_sharpe": -0.05,
+    "recent_sharpe": -0.297,
+    "oos_max_drawdown": -0.748,
+    "sharpe_decay": 1.086,
+    "turnover": null,
+    "net_oos_sharpe": null,
+    "caveat": "Univariate cash-flow-to-price sort (value-weighted quintiles); firms with negative cash flow are excluded. Highly correlated with book-to-market and earnings-yield value; gross of transaction costs.",
+    "online": false,
+    "verdict": "dormant",
+    "inputs": [
+      {
+        "source": "kenfrench:Portfolios_Formed_on_CF-P",
+        "frequency": "monthly",
+        "first": "1951-07-01",
+        "last": "2026-10-01",
+        "observations": 904,
+        "sha256": "f8ec7b981e7b7123474c76f5a8d3571d89bc7b224764006d2036d25125884fb0",
+        "downloaded_at": "2026-12-20T17:06:40+00:00"
+      }
+    ],
+    "revision": "0a7b3205a68ca9343648294f2453dd9cc7241b9e-dirty",
+    "code_sha256": "9f09b2c33ad93782e93ff792bddfd0e8b0c394d59176d98ac4f7d1125a7fec4f",
+    "module": "lakonishok_cashflow_yield",
+    "calculated_at": "2026-12-20T17:13:17+00:00",
+    "osap_acronym": "CF",
+    "osap_correlation": 0.339,
+    "replication_quality": "weak"
+  },
+  {
+    "name": "litzenberger_ramaswamy_dividend_yield",
+    "title": "Dividend yield (D/P effect)",
+    "paper_title": "The effect of personal taxes and dividends on capital asset prices: Theory and empirical evidence",
+    "paper_doi": "10.1016/0304-405X(79)90012-6",
+    "pub_year": 1979,
+    "authors": [
+      "ConvexPi"
+    ],
+    "frequency": "monthly",
+    "cost_model": null,
+    "start": "1927-07-01",
+    "end": "2026-10-01",
+    "in_sample_sharpe": 0.128,
+    "oos_sharpe": -0.003,
+    "recent_sharpe": -0.21,
+    "oos_max_drawdown": -0.602,
+    "sharpe_decay": 1.025,
+    "turnover": null,
+    "net_oos_sharpe": null,
+    "caveat": "Univariate dividend-yield sort (value-weighted quintiles); non-payers are excluded, so this is the premium among payers. Tax-driven and value-adjacent; the premium has largely faded in modern data. Gross of transaction costs.",
+    "online": false,
+    "verdict": "dormant",
+    "inputs": [
+      {
+        "source": "kenfrench:Portfolios_Formed_on_D-P",
+        "frequency": "monthly",
+        "first": "1927-07-01",
+        "last": "2026-10-01",
+        "observations": 1192,
+        "sha256": "d337f4e0b592c23685cb68713b0dd606c81017b28a8e41578e8eaf6305b3530a",
+        "downloaded_at": "2026-12-20T17:06:40+00:00"
+      }
+    ],
+    "revision": "0a7b3205a68ca9343648294f2453dd9cc7241b9e-dirty",
+    "code_sha256": "9f09b2c33ad93782e93ff792bddfd0e8b0c394d59176d98ac4f7d1125a7fec4f",
+    "module": "litzenberger_ramaswamy_dividend_yield",
+    "calculated_at": "2026-12-20T17:13:17+00:00",
+    "osap_acronym": null,
+    "osap_correlation": null,
+    "replication_quality": "unverified"
+  },
+  {
+    "name": "moskowitz_grinblatt_industry_momentum",
+    "title": "Industry momentum",
+    "paper_title": "Do Industries Explain Momentum?",
+    "paper_doi": "10.1111/0022-1082.00146",
+    "pub_year": 1999,
+    "authors": [
+      "ConvexPi"
+    ],
+    "frequency": "daily",
+    "cost_model": {
+      "method": "average_turnover",
+      "cost_bps": 10.0,
+      "rebalances_per_year": 12.0
+    },
+    "start": "1926-08-02",
+    "end": "2026-10-30",
+    "in_sample_sharpe": 0.471,
+    "oos_sharpe": 0.369,
+    "recent_sharpe": 0.327,
+    "oos_max_drawdown": -0.418,
+    "sharpe_decay": 0.218,
+    "turnover": 0.415,
+    "net_oos_sharpe": 0.31,
+    "caveat": null,
+    "online": false,
+    "verdict": "alive",
+    "inputs": [
+      {
+        "source": "kenfrench:12_Industry_Portfolios_daily",
+        "frequency": "daily",
+        "first": "1926-07-01",
+        "last": "2026-10-30",
+        "observations": 26360,
+        "sha256": "abd06de2c87c1be0feab51130e41b03673ad6c25cad3dd9430b10bba56dc7efa",
+        "downloaded_at": "2026-12-20T17:06:33+00:00"
+      }
+    ],
+    "revision": "0a7b3205a68ca9343648294f2453dd9cc7241b9e-dirty",
+    "code_sha256": "9f09b2c33ad93782e93ff792bddfd0e8b0c394d59176d98ac4f7d1125a7fec4f",
+    "module": "moskowitz_grinblatt_industry_momentum",
+    "calculated_at": "2026-12-20T17:13:17+00:00",
+    "osap_acronym": "IndMom",
+    "osap_correlation": 0.49,
+    "replication_quality": "partial"
+  },
+  {
+    "name": "moskowitz_ooi_pedersen_trend",
+    "title": "Trend (time-series momentum)",
+    "paper_title": "Time Series Momentum",
+    "paper_doi": "10.1016/j.jfineco.2011.11.003",
+    "pub_year": 2012,
+    "authors": [
+      "ConvexPi"
+    ],
+    "frequency": "daily",
+    "cost_model": null,
+    "start": "2006-01-31",
+    "end": "2026-12-18",
+    "in_sample_sharpe": 0.338,
+    "oos_sharpe": 0.395,
+    "recent_sharpe": 0.369,
+    "oos_max_drawdown": -0.335,
+    "sharpe_decay": -0.167,
+    "turnover": null,
+    "net_oos_sharpe": null,
+    "caveat": "Uses Yahoo Finance continuous front-month futures, which begin ~2000 (vs the paper's 1985) and carry roll artifacts \u2014 a faithful but data-limited proxy for the paper's 58-instrument universe.",
+    "online": true,
+    "verdict": "alive",
+    "inputs": [
+      {
+        "source": "yfinance:ES=F NQ=F YM=F ZN=F ZB=F ZF=F GC=F SI=F HG=F CL=F NG=F ZC=F ZW=F ZS=F 6E=F 6J=F 6B=F 6A=F",
+        "frequency": "daily",
+        "first": "2005-01-03",
+        "last": "2026-12-18",
+        "observations": 5538,
+        "sha256": "2269fc933b4b9bba9d818e723d5b0644d46b8cd90d459ad5774ab7d0adbc7f2d",
+        "downloaded_at": "2026-12-20T17:13:16+00:00"
+      }
+    ],
+    "revision": "0a7b3205a68ca9343648294f2453dd9cc7241b9e-dirty",
+    "code_sha256": "9f09b2c33ad93782e93ff792bddfd0e8b0c394d59176d98ac4f7d1125a7fec4f",
+    "module": "moskowitz_ooi_pedersen_trend",
+    "calculated_at": "2026-12-20T17:13:17+00:00",
+    "osap_acronym": null,
+    "osap_correlation": null,
+    "replication_quality": "unverified"
+  },
+  {
+    "name": "novy_marx_profitability",
+    "title": "Profitability (RMW)",
+    "paper_title": "The Other Side of Value: The Gross Profitability Premium",
+    "paper_doi": "10.1016/j.jfineco.2013.01.003",
+    "pub_year": 2013,
+    "authors": [
+      "ConvexPi"
+    ],
+    "frequency": "daily",
+    "cost_model": null,
+    "start": "1963-07-01",
+    "end": "2026-10-30",
+    "in_sample_sharpe": 0.591,
+    "oos_sharpe": 0.124,
+    "recent_sharpe": 0.162,
+    "oos_max_drawdown": -0.32,
+    "sharpe_decay": 0.791,
+    "turnover": null,
+    "net_oos_sharpe": null,
+    "caveat": null,
+    "online": false,
+    "verdict": "decayed",
+    "inputs": [
+      {
+        "source": "kenfrench:6_Portfolios_ME_OP_2x3_daily",
+        "frequency": "daily",
+        "first": "1963-07-01",
+        "last": "2026-10-30",
+        "observations": 15940,
+        "sha256": "c1162441cd8320cdcdd50a3474f861e32de8e70e3f081b1113f70840ca0496ee",
+        "downloaded_at": "2026-12-20T17:06:38+00:00"
+      }
+    ],
+    "revision": "0a7b3205a68ca9343648294f2453dd9cc7241b9e-dirty",
+    "code_sha256": "9f09b2c33ad93782e93ff792bddfd0e8b0c394d59176d98ac4f7d1125a7fec4f",
+    "module": "novy_marx_profitability",
+    "calculated_at": "2026-12-20T17:13:17+00:00",
+    "osap_acronym": "GP",
+    "osap_correlation": 0.464,
+    "replication_quality": "partial"
+  },
+  {
+    "name": "pontiff_woodgate_issuance",
+    "title": "Net share issuance",
+    "paper_title": "Share Issuance and Cross-Sectional Returns",
+    "paper_doi": "10.1111/j.1540-6261.2008.01362.x",
+    "pub_year": 2008,
+    "authors": [
+      "ConvexPi"
+    ],
+    "frequency": "monthly",
+    "cost_model": null,
+    "start": "1963-07-01",
+    "end": "2026-10-01",
+    "in_sample_sharpe": 0.452,
+    "oos_sharpe": 0.064,
+    "recent_sharpe": 0.086,
+    "oos_max_drawdown": -0.485,
+    "sharpe_decay": 0.859,
+    "turnover": null,
+    "net_oos_sharpe": null,
+    "caveat": "Univariate net-issuance sort (value-weighted quintiles). The effect is stronger with equal weighting and among small caps; gross of transaction costs.",
+    "online": false,
+    "verdict": "decayed",
+    "inputs": [
+      {
+        "source": "kenfrench:Portfolios_Formed_on_NI",
+        "frequency": "monthly",
+        "first": "1963-07-01",
+        "last": "2026-10-01",
+        "observations": 760,
+        "sha256": "20a90d5aafa9f027894c9b6a4215ea2fe24944383aa7948622cf00023ea13343",
+        "downloaded_at": "2026-12-20T17:06:41+00:00"
+      }
+    ],
+    "revision": "0a7b3205a68ca9343648294f2453dd9cc7241b9e-dirty",
+    "code_sha256": "9f09b2c33ad93782e93ff792bddfd0e8b0c394d59176d98ac4f7d1125a7fec4f",
+    "module": "pontiff_woodgate_issuance",
+    "calculated_at": "2026-12-20T17:13:17+00:00",
+    "osap_acronym": "ShareIss1Y",
+    "osap_correlation": 0.53,
+    "replication_quality": "partial"
+  },
+  {
+    "name": "sloan_accruals",
+    "title": "Accruals anomaly",
+    "paper_title": "Do Stock Prices Fully Reflect Information in Accruals and Cash Flows about Future Earnings?",
+    "paper_doi": "10.2307/248290",
+    "pub_year": 1996,
+    "authors": [
+      "ConvexPi"
+    ],
+    "frequency": "monthly",
+    "cost_model": null,
+    "start": "1963-07-01",
+    "end": "2026-10-01",
+    "in_sample_sharpe": 0.627,
+    "oos_sharpe": 0.184,
+    "recent_sharpe": 0.117,
+    "oos_max_drawdown": -0.266,
+    "sharpe_decay": 0.706,
+    "turnover": null,
+    "net_oos_sharpe": null,
+    "caveat": "Univariate accruals sort (value-weighted quintiles), available from 1963. The anomaly is concentrated in small, hard-to-arbitrage names and has weakened since publication; gross of transaction costs.",
+    "online": false,
+    "verdict": "decayed",
+    "inputs": [
+      {
+        "source": "kenfrench:Portfolios_Formed_on_AC",
+        "frequency": "monthly",
+        "first": "1963-07-01",
+        "last": "2026-10-01",
+        "observations": 760,
+        "sha256": "3725b9cbcf3e6c39373170bdfa662e869b60a3ef3ca8894a6a92786ed6d3c78e",
+        "downloaded_at": "2026-12-20T17:06:40+00:00"
+      }
+    ],
+    "revision": "0a7b3205a68ca9343648294f2453dd9cc7241b9e-dirty",
+    "code_sha256": "9f09b2c33ad93782e93ff792bddfd0e8b0c394d59176d98ac4f7d1125a7fec4f",
+    "module": "sloan_accruals",
+    "calculated_at": "2026-12-20T17:13:17+00:00",
+    "osap_acronym": "Accruals",
+    "osap_correlation": 0.304,
+    "replication_quality": "weak"
+  }
+]

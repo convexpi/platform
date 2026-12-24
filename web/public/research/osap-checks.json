@@ -1,0 +1,247 @@
+{
+  "amihud_illiquidity": {
+    "osap_acronym": null,
+    "correlation": null,
+    "n_months": 0,
+    "quality": "unverified"
+  },
+  "ang_idiosyncratic_volatility": {
+    "osap_acronym": "IdioVol3F",
+    "correlation": 0.927,
+    "n_months": 738,
+    "quality": "clear",
+    "first": "1963-07",
+    "last": "2024-12",
+    "checked_at": "2026-12-21T01:49:55+00:00",
+    "osap_sha256": "79aa0896d79924e1efa83f9afe51a3b4ce94137adfd2c5c3fd2d5d350532ee18",
+    "code_sha256": "9f09b2c33ad93782e93ff792bddfd0e8b0c394d59176d98ac4f7d1125a7fec4f",
+    "inputs": {
+      "kenfrench:Portfolios_Formed_on_RESVAR": "2ce16552f33bb2d24c341eb07a1a3cf3719ac19a02c5b307536f3878e3bde523"
+    }
+  },
+  "asness_moskowitz_pedersen_asset_momentum": {
+    "osap_acronym": null,
+    "correlation": null,
+    "n_months": 0,
+    "quality": "unverified"
+  },
+  "bali_cakici_whitelaw_max": {
+    "osap_acronym": null,
+    "correlation": null,
+    "n_months": 0,
+    "quality": "unverified"
+  },
+  "basu_earnings_yield": {
+    "osap_acronym": "EP",
+    "correlation": 0.677,
+    "n_months": 882,
+    "quality": "partial",
+    "first": "1951-07",
+    "last": "2024-12",
+    "checked_at": "2026-12-21T01:49:55+00:00",
+    "osap_sha256": "79aa0896d79924e1efa83f9afe51a3b4ce94137adfd2c5c3fd2d5d350532ee18",
+    "code_sha256": "9f09b2c33ad93782e93ff792bddfd0e8b0c394d59176d98ac4f7d1125a7fec4f",
+    "inputs": {
+      "kenfrench:Portfolios_Formed_on_E-P": "f600f94485297aa157747dc78f29585c7860deff373824a879dd34bcb9e30608"
+    }
+  },
+  "cooper_gulen_schill_investment": {
+    "osap_acronym": "AssetGrowth",
+    "correlation": 0.376,
+    "n_months": 738,
+    "quality": "weak",
+    "first": "1963-07",
+    "last": "2024-12",
+    "checked_at": "2026-12-21T01:49:55+00:00",
+    "osap_sha256": "79aa0896d79924e1efa83f9afe51a3b4ce94137adfd2c5c3fd2d5d350532ee18",
+    "code_sha256": "9f09b2c33ad93782e93ff792bddfd0e8b0c394d59176d98ac4f7d1125a7fec4f",
+    "inputs": {
+      "kenfrench:6_Portfolios_ME_INV_2x3_daily": "6c17b360eff8145f58ee9539c976997219347747940472b2fd0140266b1f85fb"
+    }
+  },
+  "debondt_thaler_long_term_reversal": {
+    "osap_acronym": "LRreversal",
+    "correlation": 0.67,
+    "n_months": 1138,
+    "quality": "partial",
+    "first": "1930-03",
+    "last": "2024-12",
+    "checked_at": "2026-12-21T01:49:55+00:00",
+    "osap_sha256": "79aa0896d79924e1efa83f9afe51a3b4ce94137adfd2c5c3fd2d5d350532ee18",
+    "code_sha256": "9f09b2c33ad93782e93ff792bddfd0e8b0c394d59176d98ac4f7d1125a7fec4f",
+    "inputs": {
+      "kenfrench:6_Portfolios_ME_Prior_60_13_daily": "59ed2cbd3eb0f30f130bcbf679b1b829a911965afe2a72464a33d34e5b9fdcb9"
+    }
+  },
+  "fama_french_hml": {
+    "osap_acronym": "BM",
+    "correlation": 0.554,
+    "n_months": 882,
+    "quality": "partial",
+    "first": "1951-07",
+    "last": "2024-12",
+    "checked_at": "2026-12-21T01:49:55+00:00",
+    "osap_sha256": "79aa0896d79924e1efa83f9afe51a3b4ce94137adfd2c5c3fd2d5d350532ee18",
+    "code_sha256": "9f09b2c33ad93782e93ff792bddfd0e8b0c394d59176d98ac4f7d1125a7fec4f",
+    "inputs": {
+      "kenfrench:6_Portfolios_2x3_daily": "9b572d9932e5551d3b06e9d93685ccb801e15abb8eb971c4b188c0935c33f614"
+    }
+  },
+  "fama_french_op_profitability": {
+    "osap_acronym": null,
+    "correlation": null,
+    "n_months": 0,
+    "quality": "unverified"
+  },
+  "fama_french_smb": {
+    "osap_acronym": "Size",
+    "correlation": 0.631,
+    "n_months": 1182,
+    "quality": "partial",
+    "first": "1926-07",
+    "last": "2024-12",
+    "checked_at": "2026-12-21T01:49:55+00:00",
+    "osap_sha256": "79aa0896d79924e1efa83f9afe51a3b4ce94137adfd2c5c3fd2d5d350532ee18",
+    "code_sha256": "9f09b2c33ad93782e93ff792bddfd0e8b0c394d59176d98ac4f7d1125a7fec4f",
+    "inputs": {
+      "kenfrench:6_Portfolios_2x3_daily": "9b572d9932e5551d3b06e9d93685ccb801e15abb8eb971c4b188c0935c33f614"
+    }
+  },
+  "frazzini_pedersen_bab": {
+    "osap_acronym": "BetaFP",
+    "correlation": -0.411,
+    "n_months": 702,
+    "quality": "partial",
+    "first": "1966-07",
+    "last": "2024-12",
+    "checked_at": "2026-12-21T01:49:55+00:00",
+    "osap_sha256": "79aa0896d79924e1efa83f9afe51a3b4ce94137adfd2c5c3fd2d5d350532ee18",
+    "code_sha256": "9f09b2c33ad93782e93ff792bddfd0e8b0c394d59176d98ac4f7d1125a7fec4f",
+    "inputs": {
+      "kenfrench:Portfolios_Formed_on_BETA": "1d62c594307fd8e019d1445ea566fcaa4f9f81236f1c20b2bef6ac3e3b1d5660",
+      "kenfrench:F-F_Research_Data_Factors": "b35e2c9981c6e3ceb4438931de76573722ca1b46eebeacc78cf17487dc37e7da"
+    }
+  },
+  "gatev_pairs_trading": {
+    "osap_acronym": null,
+    "correlation": null,
+    "n_months": 0,
+    "quality": "unverified"
+  },
+  "george_hwang_52week_high": {
+    "osap_acronym": null,
+    "correlation": null,
+    "n_months": 0,
+    "quality": "unverified"
+  },
+  "jegadeesh_short_term_reversal": {
+    "osap_acronym": "STreversal",
+    "correlation": 0.442,
+    "n_months": 1187,
+    "quality": "partial",
+    "first": "1926-02",
+    "last": "2024-12",
+    "checked_at": "2026-12-21T01:49:55+00:00",
+    "osap_sha256": "79aa0896d79924e1efa83f9afe51a3b4ce94137adfd2c5c3fd2d5d350532ee18",
+    "code_sha256": "9f09b2c33ad93782e93ff792bddfd0e8b0c394d59176d98ac4f7d1125a7fec4f",
+    "inputs": {
+      "kenfrench:6_Portfolios_ME_Prior_1_0_daily": "ae6eecd5099f55fc9db05326d965dea9edff7740615b74dc6a629665f6fd4e79"
+    }
+  },
+  "jegadeesh_titman_momentum": {
+    "osap_acronym": "Mom12m",
+    "correlation": 0.738,
+    "n_months": 1176,
+    "quality": "clear",
+    "first": "1927-01",
+    "last": "2024-12",
+    "checked_at": "2026-12-21T01:49:55+00:00",
+    "osap_sha256": "79aa0896d79924e1efa83f9afe51a3b4ce94137adfd2c5c3fd2d5d350532ee18",
+    "code_sha256": "9f09b2c33ad93782e93ff792bddfd0e8b0c394d59176d98ac4f7d1125a7fec4f",
+    "inputs": {
+      "kenfrench:6_Portfolios_ME_Prior_12_2_daily": "5f4b005aba858f2215d601355c045247c9d877f019fb1fba443a2a08393356c3"
+    }
+  },
+  "lakonishok_cashflow_yield": {
+    "osap_acronym": "CF",
+    "correlation": 0.339,
+    "n_months": 882,
+    "quality": "weak",
+    "first": "1951-07",
+    "last": "2024-12",
+    "checked_at": "2026-12-21T01:49:55+00:00",
+    "osap_sha256": "79aa0896d79924e1efa83f9afe51a3b4ce94137adfd2c5c3fd2d5d350532ee18",
+    "code_sha256": "9f09b2c33ad93782e93ff792bddfd0e8b0c394d59176d98ac4f7d1125a7fec4f",
+    "inputs": {
+      "kenfrench:Portfolios_Formed_on_CF-P": "f8ec7b981e7b7123474c76f5a8d3571d89bc7b224764006d2036d25125884fb0"
+    }
+  },
+  "litzenberger_ramaswamy_dividend_yield": {
+    "osap_acronym": null,
+    "correlation": null,
+    "n_months": 0,
+    "quality": "unverified"
+  },
+  "moskowitz_grinblatt_industry_momentum": {
+    "osap_acronym": "IndMom",
+    "correlation": 0.488,
+    "n_months": 1181,
+    "quality": "partial",
+    "first": "1926-08",
+    "last": "2024-12",
+    "checked_at": "2026-12-21T01:49:55+00:00",
+    "osap_sha256": "79aa0896d79924e1efa83f9afe51a3b4ce94137adfd2c5c3fd2d5d350532ee18",
+    "code_sha256": "9f09b2c33ad93782e93ff792bddfd0e8b0c394d59176d98ac4f7d1125a7fec4f",
+    "inputs": {
+      "kenfrench:12_Industry_Portfolios_daily": "abd06de2c87c1be0feab51130e41b03673ad6c25cad3dd9430b10bba56dc7efa"
+    }
+  },
+  "moskowitz_ooi_pedersen_trend": {
+    "osap_acronym": null,
+    "correlation": null,
+    "n_months": 0,
+    "quality": "unverified"
+  },
+  "novy_marx_profitability": {
+    "osap_acronym": "GP",
+    "correlation": 0.461,
+    "n_months": 738,
+    "quality": "partial",
+    "first": "1963-07",
+    "last": "2024-12",
+    "checked_at": "2026-12-21T01:49:55+00:00",
+    "osap_sha256": "79aa0896d79924e1efa83f9afe51a3b4ce94137adfd2c5c3fd2d5d350532ee18",
+    "code_sha256": "9f09b2c33ad93782e93ff792bddfd0e8b0c394d59176d98ac4f7d1125a7fec4f",
+    "inputs": {
+      "kenfrench:6_Portfolios_ME_OP_2x3_daily": "c1162441cd8320cdcdd50a3474f861e32de8e70e3f081b1113f70840ca0496ee"
+    }
+  },
+  "pontiff_woodgate_issuance": {
+    "osap_acronym": "ShareIss1Y",
+    "correlation": 0.53,
+    "n_months": 738,
+    "quality": "partial",
+    "first": "1963-07",
+    "last": "2024-12",
+    "checked_at": "2026-12-21T01:49:55+00:00",
+    "osap_sha256": "79aa0896d79924e1efa83f9afe51a3b4ce94137adfd2c5c3fd2d5d350532ee18",
+    "code_sha256": "9f09b2c33ad93782e93ff792bddfd0e8b0c394d59176d98ac4f7d1125a7fec4f",
+    "inputs": {
+      "kenfrench:Portfolios_Formed_on_NI": "20a90d5aafa9f027894c9b6a4215ea2fe24944383aa7948622cf00023ea13343"
+    }
+  },
+  "sloan_accruals": {
+    "osap_acronym": "Accruals",
+    "correlation": 0.303,
+    "n_months": 738,
+    "quality": "weak",
+    "first": "1963-07",
+    "last": "2024-12",
+    "checked_at": "2026-12-21T01:49:55+00:00",
+    "osap_sha256": "79aa0896d79924e1efa83f9afe51a3b4ce94137adfd2c5c3fd2d5d350532ee18",
+    "code_sha256": "9f09b2c33ad93782e93ff792bddfd0e8b0c394d59176d98ac4f7d1125a7fec4f",
+    "inputs": {
+      "kenfrench:Portfolios_Formed_on_AC": "3725b9cbcf3e6c39373170bdfa662e869b60a3ef3ca8894a6a92786ed6d3c78e"
+    }
+  }
+}

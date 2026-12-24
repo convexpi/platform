@@ -39,9 +39,9 @@ export const FACTORS: Factor[] = [
     tagline: 'Stocks that have risen keep rising — for a while.',
     category: 'momentum',
     oasSurvival: 'strong',
-    overview: `Cross-sectional momentum is one of the most replicated findings in empirical finance. Stocks that have outperformed their peers over the past 2–12 months tend to continue outperforming over the next 1–6 months. Jegadeesh and Titman (1993) documented an annualized return spread of roughly 12% per year between winner and loser deciles in US equities. The effect has been confirmed in international markets, across asset classes, and across time periods extending back to the Victorian era.`,
+    overview: `Cross-sectional momentum compares recent winners with recent losers. In Table I, Panel A, Jegadeesh and Titman (1993) ranked stocks by six months of returns and held each portfolio for six months. From 1965 through 1989, the top tenth beat the bottom tenth by 0.95% per month on average before costs. The linked exercise asks a related question using daily returns from six portfolios. Its annualized Sharpe measures return relative to volatility, so you cannot compare it directly with the paper’s monthly spread.`,
     economicIntuition: `Three competing explanations dominate the literature. Behavioral theories attribute momentum to investor underreaction: good news is incorporated into prices too slowly, so past winners are still undervalued relative to their fundamental outlook. Overreaction theories argue the opposite — investors chase trends, pushing prices beyond fundamentals, generating short-term continuation followed by long-run reversal. Risk-based explanations posit that momentum portfolios have time-varying exposure to systematic risk factors, earning a premium for bearing crash risk. The 2008–09 momentum crash — one of the worst drawdowns in recorded financial history — lends credence to the crash-risk view.`,
-    overfittingNote: `Momentum is the factor that most convincingly survives out-of-sample, both in time and across geographies. Post-publication decay is detectable but modest compared to value or size. The main risk is not data-mining but strategy crowding: as momentum becomes widely implemented, the crash risk intensifies and the Sharpe degrades during reversals. The 12-1 specification (skip the most recent month) is standard; its survival across decades and markets makes it a reliable benchmark for any alpha discovery exercise.`,
+    overfittingNote: `Choose the ranking window, holding period and test dates before inspecting the results. The original paper compared multiple combinations. Picking the highest return after seeing them all can overstate performance. In the exercise, record the 1993 split before trying another year and explain which conclusion changes.`,
     characteristics: {
       typicalISSharpe: '0.6 – 1.0',
       typicalOOSSharpe: '0.4 – 0.7',
@@ -104,7 +104,7 @@ export const FACTORS: Factor[] = [
     alsoKnownAs: ['Price momentum', 'Cross-sectional momentum', '12-1 momentum', 'UMD (Up Minus Down)', 'WML (Winners Minus Losers)'],
     relatedMissions: [
       { label: 'Mission 1: Overfitting', href: '/getting-started' },
-      { label: 'Mission 3: Alpha Discovery', href: '/getting-started' },
+      { label: 'Mission 3: Alpha Discovery', href: 'https://colab.research.google.com/github/convexpi/missions/blob/main/missions/mission_03_alpha_discovery/notebook.ipynb' },
     ],
     relatedAnomalies: ['Price Momentum', 'Earnings Momentum'],
   },
@@ -172,7 +172,7 @@ export const FACTORS: Factor[] = [
     ],
     alsoKnownAs: ['HML (High Minus Low)', 'Book-to-market', 'Price-to-book inverse', 'Earnings yield', 'Cash flow yield'],
     relatedMissions: [
-      { label: 'Mission 3: Alpha Discovery', href: '/getting-started' },
+      { label: 'Mission 3: Alpha Discovery', href: 'https://colab.research.google.com/github/convexpi/missions/blob/main/missions/mission_03_alpha_discovery/notebook.ipynb' },
     ],
     relatedAnomalies: ['Book-to-Market', 'Earnings-to-Price', 'Sales-to-Price'],
   },
@@ -239,7 +239,7 @@ export const FACTORS: Factor[] = [
     ],
     alsoKnownAs: ['RMW (Robust Minus Weak)', 'QMJ (Quality Minus Junk)', 'Gross profitability', 'Accruals anomaly', 'Investment anomaly (CMA)'],
     relatedMissions: [
-      { label: 'Mission 3: Alpha Discovery', href: '/getting-started' },
+      { label: 'Mission 3: Alpha Discovery', href: 'https://colab.research.google.com/github/convexpi/missions/blob/main/missions/mission_03_alpha_discovery/notebook.ipynb' },
     ],
     relatedAnomalies: ['Gross Profitability', 'Accruals', 'Asset Growth'],
   },
@@ -465,7 +465,7 @@ export const FACTORS: Factor[] = [
     ],
     alsoKnownAs: ['PEAD (Post-Earnings Announcement Drift)', 'SUE (Standardized Unexpected Earnings)', 'Earnings momentum', 'Analyst revision momentum'],
     relatedMissions: [
-      { label: 'Mission 3: Alpha Discovery', href: '/getting-started' },
+      { label: 'Mission 3: Alpha Discovery', href: 'https://colab.research.google.com/github/convexpi/missions/blob/main/missions/mission_03_alpha_discovery/notebook.ipynb' },
     ],
     relatedAnomalies: ['Earnings Surprise'],
   },
@@ -587,7 +587,7 @@ export const FACTORS: Factor[] = [
     alsoKnownAs: ['Multiple testing problem', 'Data snooping', 'P-hacking in finance', 'Replication crisis', 'Anomaly decay'],
     relatedMissions: [
       { label: 'Mission 1: Overfitting', href: '/getting-started' },
-      { label: 'Mission 3: Alpha Discovery', href: '/getting-started' },
+      { label: 'Mission 3: Alpha Discovery', href: 'https://colab.research.google.com/github/convexpi/missions/blob/main/missions/mission_03_alpha_discovery/notebook.ipynb' },
     ],
     relatedAnomalies: [],
   },

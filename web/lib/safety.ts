@@ -48,6 +48,15 @@ export function validateSubmission(code: string): ValidationResult {
   if (!hasMyStrategy(code)) {
     return { ok: false, error: 'Your code must define a class named MyStrategy.' }
   }
+  // Catch legacy SimpleBacktest snippets. A custom base class may supply on_day.
+  const directStrategy = /^class[ \t]+MyStrategy\s*(?:\(\s*(?:Strategy|object)?\s*\))?\s*:/m
+  if (directStrategy.test(code) && /^[ \t]+def\s+predict\s*\(/m.test(code)
+      && !/^[ \t]+(?:def\s+on_day\s*\(|on_day\s*=)/m.test(code)) {
+    return {
+      ok: false,
+      error: 'predict() returns scores for SimpleBacktest. For Lab, implement on_day(self, day, features, prices, portfolio) and return one portfolio weight per stock. See Mission 1, Part 5.',
+    }
+  }
   return { ok: true }
 }
 

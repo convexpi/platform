@@ -1,3 +1,5 @@
+import { AttemptStudy } from './attempt-study'
+import { StudyExplorer } from './study-explorer'
 import Link from 'next/link'
 import type { Metadata } from 'next'
 import { FACTORS, CATEGORY_LABELS, OOS_SURVIVAL_LABELS, type Factor } from '@/lib/research-data'
@@ -7,7 +9,7 @@ export const dynamic = 'force-dynamic'
 
 export const metadata: Metadata = {
   title: 'Research Library — ConvexPi',
-  description: 'A guide to major equity risk factors: economic intuition, key literature, and out-of-sample survival evidence.',
+  description: 'Rebuild four portfolios, compare 16 replications over matching months, and investigate nine factor questions with downloadable data and Python.',
 }
 
 function FactorCard({ factor }: { factor: Factor }) {
@@ -56,7 +58,10 @@ function FactorCard({ factor }: { factor: Factor }) {
   )
 }
 
-export default async function ResearchPage() {
+export default async function ResearchPage({ searchParams }: {
+  searchParams: Promise<{ study?: string }>
+}) {
+  const { study } = await searchParams
   const categories = [...new Set(FACTORS.map(f => f.category))]
   const db = await createClient()
   const { data: surveyRows } = await db.from('surveys')
@@ -66,17 +71,40 @@ export default async function ResearchPage() {
   return (
     <div className="container mx-auto px-4 py-12 max-w-5xl">
 
-      {/* Header */}
-      <div className="mb-10 max-w-2xl">
-        <p className="text-xs font-medium tracking-widest text-primary uppercase mb-3">Research Library</p>
-        <h1 className="text-4xl font-serif mb-4">Equity Factor Research</h1>
-        <p className="text-muted-foreground text-lg leading-relaxed">
-          A guided tour through the empirical asset pricing literature — from classic factors
-          to the replication crisis. Read the deep <strong className="text-foreground font-medium">topic surveys</strong>,
-          scan the <strong className="text-foreground font-medium">factor reference</strong> below, then
-          recompute it yourself in the replications.
+      <header className="mb-7">
+        <p className="text-xs font-semibold tracking-[0.18em] text-teal-800 uppercase mb-3">Research library</p>
+        <h1 className="text-5xl sm:text-6xl font-serif mb-3">What survived publication?</h1>
+        <p className="max-w-2xl text-muted-foreground leading-relaxed">
+          Reconstruct four long–short portfolios from historical data. Move the sample split,
+          inspect trading costs and check the calculation in Python.
         </p>
-      </div>
+        <nav aria-label="Research sections" className="flex gap-x-5 gap-y-2 flex-wrap mt-4 text-sm font-medium">
+          <Link href="/research/compare">Compare strategies →</Link>
+          <Link href="/research/timing">Timing exercise →</Link>
+          <a href="#attempts">Repeated attempts ↓</a>
+          <a href="#guides">Factor guides ↓</a>
+          <Link href="/papers">Paper library →</Link>
+          <Link href="/replications">Replications →</Link>
+          <Link href="/anomalies">Anomaly tracker →</Link>
+        </nav>
+      </header>
+      <StudyExplorer key={study} initial={study} />
+      <section className="mb-10 border-y py-7">
+        <p className="text-xs uppercase font-semibold tracking-widest text-teal-800">Compare replications</p>
+        <h2 className="font-serif text-3xl mt-2">Can two strategies move together and earn different returns?</h2>
+        <p className="text-sm leading-relaxed mt-3 max-w-2xl text-muted-foreground">
+          From January 2020 through October 2026, the book-to-market and earnings-yield spreads had a monthly
+          correlation of 0.84. One had a positive average return and the other a negative one.
+          Check which was which, then move the start back to 1993.
+        </p>
+        <div className="mt-4 flex flex-wrap gap-5 text-sm font-medium">
+          <Link className="underline underline-offset-4 text-teal-800"
+            href="/research/compare?a=fama_french_hml&b=basu_earnings_yield&start=2020&end=2026">Check the value comparison →</Link>
+          <Link className="hover:underline" href="/research/compare">Pair any two of 16 strategies →</Link>
+          <Link className="hover:underline" href="/replications/fama_french_hml">Read the value study and test individual years →</Link>
+        </div>
+      </section>
+      <AttemptStudy />
 
       {/* Topic surveys — the deep syntheses */}
       {surveys.length > 0 && (
@@ -97,7 +125,8 @@ export default async function ResearchPage() {
         </section>
       )}
 
-      {/* OOS survival key */}
+      <h2 id="guides" className="font-serif text-3xl scroll-mt-24">Factor guides</h2>
+      <p className="text-sm mt-2 mb-4 text-muted-foreground">Each guide includes a question to test, related measurements and papers. The ratings and typical ranges below are editorial summaries. Individual studies use different samples.</p>
       <div className="flex flex-wrap gap-2 mb-10">
         {Object.entries(OOS_SURVIVAL_LABELS).map(([key, { label, color }]) => (
           <span key={key} className={`text-xs font-medium px-2.5 py-1 rounded-full border ${color}`}>

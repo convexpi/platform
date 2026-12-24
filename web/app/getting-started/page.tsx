@@ -17,7 +17,7 @@ function Step({ number, title, children }: { number: number; title: string; chil
           {number}
         </div>
       </div>
-      <div className="pb-10 flex-1">
+      <div className="min-w-0 flex-1 pb-10">
         <h2 className="text-lg font-semibold mb-2">{title}</h2>
         {children}
       </div>
@@ -29,9 +29,9 @@ export default function GettingStarted() {
   return (
     <div className="container mx-auto px-4 py-16 max-w-2xl">
       <div className="mb-8">
-        <h1 className="text-3xl font-bold mb-3">Get started in 30 minutes</h1>
+        <h1 className="text-3xl font-bold mb-3">Your first Lab strategy</h1>
         <p className="text-muted-foreground text-lg">
-          One path. No choices required. Follow these five steps.
+          Start with practice data. Join your assigned room when you are ready for a grade.
         </p>
       </div>
 
@@ -49,13 +49,14 @@ export default function GettingStarted() {
       <div className="flex flex-col">
         <Step number={1} title="Understand the core idea (2 minutes)">
           <p className="text-muted-foreground mb-3">
-            ConvexPi has two things:
+            Choose what to test.
           </p>
           <ul className="space-y-2 text-sm text-muted-foreground mb-3">
             <li>
-              <span className="text-foreground font-medium">The Lab</span> — write a Python strategy,
-              submit it, and the grader measures how well it generalizes to hidden data.
-              Your score is the OOS Sharpe ratio: positive means real alpha, negative means noise.
+              <span className="text-foreground font-medium">The Lab</span> — write a strategy in Python,
+              R or Julia. The grader measures its risk-adjusted performance on hidden data
+              using the out-of-sample (OOS) Sharpe ratio. One score can reflect luck.
+              Its sign alone cannot tell you whether the strategy will work again.
             </li>
             <li>
               <span className="text-foreground font-medium">The Arena</span> — write a trading agent
@@ -67,8 +68,8 @@ export default function GettingStarted() {
 
         <Step number={2} title="Run Mission 1 in Colab (15 minutes)">
           <p className="text-muted-foreground text-sm mb-4">
-            Mission 1 is the overfitting game. You will build a strategy, see it score well
-            in-sample, then watch it fail out-of-sample. Then you will learn why, and fix it.
+            In Mission 1, compare a strategy chosen from many trials with a simpler rule.
+            Before opening the report, predict which will perform better on unseen data and write down why.
           </p>
           <a
             href={COLAB_URL}
@@ -87,9 +88,8 @@ export default function GettingStarted() {
               className="underline underline-offset-4 hover:text-foreground">Julia</a>
           </p>
           <p className="mt-2 text-xs text-muted-foreground">
-            No local setup needed. Colab runs in your browser.{' '}
-            <code className="bg-muted px-1 rounded">pip install convexpi-lab</code> (or the{' '}
-            <code className="bg-muted px-1 rounded">convexpi</code> R / Julia package) is the only install.
+            For a local exercise without an account, run the{' '}
+            <Link href="/sdks" className="underline underline-offset-4">practice examples</Link>.
           </p>
         </Step>
 
@@ -106,17 +106,17 @@ export default function GettingStarted() {
           </p>
         </Step>
 
-        <Step number={4} title="Submit your strategy (5 minutes)">
+        <Step number={4} title="Choose where to submit">
           <p className="text-muted-foreground text-sm mb-3">
-            The demo competition is always open. Paste the strategy you built in Mission 1 into
-            the editor and submit. The grader runs in under 5 minutes.
+            For class credit, use your instructor’s room. For an independent attempt, check
+            the public demo below. Select the matching language, paste your strategy
+            in the editor and confirm the destination. Save the report link while grading runs.
           </p>
           <Card className="mb-4 bg-muted/40">
             <CardContent className="pt-4 pb-3">
-              <pre className="text-xs overflow-x-auto">{`from convexpi.lab import Strategy
-import numpy as np
+              <pre className="text-xs overflow-x-auto">{`import numpy as np
 
-class MyStrategy(Strategy):
+class MyStrategy:
     def on_day(self, day, features, prices, portfolio):
         sig = features.get('mom_1m', np.zeros(len(prices)))
         sig = np.nan_to_num(sig)
@@ -124,26 +124,27 @@ class MyStrategy(Strategy):
         return sig / total if total > 0 else np.zeros(len(prices))`}</pre>
             </CardContent>
           </Card>
-          <Link href={`/compete/${DEMO_SLUG}/submit`} className={cn(buttonVariants())}>
-            Submit to demo competition
+          <Link href="/classroom/join" className={cn(buttonVariants(), 'mr-3 mb-2')}>Join your classroom</Link>
+          <Link href={`/compete/${DEMO_SLUG}`} className={cn(buttonVariants({ variant: 'outline' }))}>
+            Check the public demo
           </Link>
         </Step>
 
-        <Step number={5} title="See your score on the leaderboard">
+        <Step number={5} title="Read your report">
           <p className="text-muted-foreground text-sm mb-4">
-            After grading completes, your OOS Sharpe appears on the public leaderboard ranked
-            against all other submissions. Three reference baselines are always pinned so you
-            know what &quot;beating random noise&quot; looks like.
+            Compare your in-sample and out-of-sample Sharpe. Did the result match your prediction?
+            Use your own room’s standings to compare scores from the same grading window.
           </p>
           <Link
             href={`/compete/${DEMO_SLUG}/leaderboard`}
             className={cn(buttonVariants({ variant: 'outline' }))}
           >
-            View the leaderboard
+            View public demo standings
           </Link>
           <p className="mt-3 text-sm text-muted-foreground">
-            Your grade report (IS Sharpe, OOS Sharpe, overfitting ratio, alpha discovery) also
-            appears in your submission history on the submit page.
+            Return to your submission history for the saved report. Then try the{' '}
+            <Link href="/research/timing" className="underline underline-offset-4">research timing exercise</Link>
+            {' '}to see how using information too early changes a result.
           </p>
         </Step>
       </div>

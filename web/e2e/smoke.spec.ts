@@ -54,9 +54,28 @@ test('login page renders email field', async ({ page }) => {
 
 test('/getting-started page renders step headings', async ({ page }) => {
   await page.goto('/getting-started')
-  await expect(page.getByText(/get started in 30 minutes/i)).toBeVisible()
+  await expect(page.getByText(/your first Lab strategy/i)).toBeVisible()
   await expect(page.getByText(/run mission 1/i)).toBeVisible()
-  await expect(page.getByText(/see your score/i)).toBeVisible()
+  await expect(page.getByText(/read your report/i)).toBeVisible()
+})
+
+test('/getting-started keeps the public demo separate from classroom submission', async ({ page }) => {
+  await page.goto('/getting-started')
+  await expect(page.getByRole('link', { name: 'Check the public demo' })).toHaveAttribute('href', '/compete/demo-fall-2026')
+  await expect(page.locator('a[href$="/submit"]')).toHaveCount(0)
+  await expect(page.locator('a[href="/classroom/join"]').first()).toBeVisible()
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
+})
+
+test('/sdks practice works without a key or a submission', async ({ page }) => {
+  await page.goto('/sdks')
+  for (const language of ['Python', 'R', 'Julia']) {
+    await page.getByText('Install for ' + language, { exact: true }).click()
+  }
+  await expect(page.locator('details[open]')).toHaveCount(3)
+  await expect(page.locator('pre').filter({ hasText: /cpk_|submit\(|CONVEXPI_API_KEY/ })).toHaveCount(0)
+  await expect(page.getByRole('link', { name: 'Try the research timing exercise' })).toHaveAttribute('href', '/research/timing')
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
 })
 
 test('/getting-started Colab link points to mission notebook', async ({ page }) => {

@@ -1,3 +1,4 @@
+import { FactorEvidence } from '../factor-evidence'
 import { notFound } from 'next/navigation'
 import Link from 'next/link'
 import type { Metadata } from 'next'
@@ -109,7 +110,8 @@ export default async function FactorPage({ params }: { params: Promise<{ factor:
         )}
       </div>
 
-      {/* Characteristics bar */}
+      <FactorEvidence slug={slug} />
+      <h2 className="text-sm mb-3 font-medium">Typical characteristics · editorial estimates</h2>
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4 p-5 rounded-xl bg-muted/30 border mb-10">
         {[
           { label: 'Typical IS Sharpe', value: factor.characteristics.typicalISSharpe },
@@ -191,7 +193,7 @@ export default async function FactorPage({ params }: { params: Promise<{ factor:
         <aside className="space-y-6">
 
           {/* On this platform */}
-          {(factor.relatedMissions.length > 0 || factor.relatedAnomalies.length > 0) && (
+          {factor.relatedMissions.length > 0 && (
             <div className="rounded-xl border p-4">
               <p className="text-xs font-semibold tracking-widest text-muted-foreground uppercase mb-3">
                 On this platform
@@ -204,19 +206,6 @@ export default async function FactorPage({ params }: { params: Promise<{ factor:
                       <Link key={m.href + m.label} href={m.href}
                         className="block text-xs text-primary hover:underline underline-offset-4">
                         {m.label}
-                      </Link>
-                    ))}
-                  </div>
-                </div>
-              )}
-              {factor.relatedAnomalies.length > 0 && (
-                <div>
-                  <p className="text-xs font-medium text-foreground mb-2">Related anomalies</p>
-                  <div className="flex flex-wrap gap-1.5">
-                    {factor.relatedAnomalies.map(a => (
-                      <Link key={a} href="/anomalies"
-                        className="text-xs bg-muted hover:bg-muted/70 px-2 py-0.5 rounded border border-border transition-colors">
-                        {a}
                       </Link>
                     ))}
                   </div>

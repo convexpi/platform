@@ -1,0 +1,290 @@
+{
+  "amihud_illiquidity": {
+    "authors": "Amihud",
+    "question": "Can a stock pay investors for being hard to trade?",
+    "paper": "Amihud relates price moves to trading volume. A large move on little dollar volume suggests that trading the stock can move its price. The paper also asks how changes in market-wide liquidity affect expected returns.",
+    "scope": "The reconstruction compares stocks within a fixed basket of large firms. It cannot measure the market-wide response or recover the historical population of small, illiquid firms.",
+    "steps": [
+      "Average absolute daily return per dollar traded over a month",
+      "Rank stocks with at least ten usable days",
+      "Hold the least liquid fifth against the most liquid fifth next month"
+    ],
+    "failure": "The long leg concentrates exposure in names where a trade may move the price most. A single average fee can conceal this cost precisely when the signal is strongest.",
+    "test": "Estimate entry costs separately for each liquidity group. Record the spread left after restricting trades to a fixed fraction of daily volume."
+  },
+  "ang_idiosyncratic_volatility": {
+    "authors": "Ang, Hodrick, Xing & Zhang",
+    "question": "Do stocks with more firm-specific risk earn less?",
+    "paper": "The paper distinguishes exposure to aggregate volatility from the volatility left after accounting for common factors. The authors find low subsequent returns among stocks with high idiosyncratic volatility.",
+    "scope": "The available residual-variance portfolios let us examine the second question. They provide neither each stock’s residuals nor a separate estimate of exposure to volatility shocks.",
+    "steps": [
+      "Start with portfolios ranked by residual variance",
+      "Select the bottom and top fifths",
+      "Subtract the volatile group’s monthly return from the stable group’s"
+    ],
+    "failure": "A few large firms can dominate a value-weighted leg. A result driven by small firms could disappear even if individual-stock rankings were accurate.",
+    "test": "With security-level data, compare equal and value weights using identical memberships. Repeat within size groups before changing the risk model."
+  },
+  "asness_moskowitz_pedersen_asset_momentum": {
+    "authors": "Asness, Moskowitz & Pedersen",
+    "question": "Do recent winners lead across asset classes?",
+    "paper": "The paper studies both value and momentum across markets. Its broader question is whether the returns to each style share a common component across otherwise different assets.",
+    "scope": "Here the objects ranked are ETFs, and only momentum is tested. The 231-session change ends at the formation close. It includes the most recent month of price moves.",
+    "steps": [
+      "Measure each ETF’s trailing 231-session price change",
+      "Rank at month-end when at least six funds qualify",
+      "Buy the top third and short the bottom third for one month"
+    ],
+    "failure": "Several funds can express the same equity exposure. Counting funds as separate bets can make the portfolio appear more diversified than it is.",
+    "test": "Keep one fund per asset class, then restore the full list. Compare the most concentrated months and report how the number of eligible funds changes."
+  },
+  "bali_cakici_whitelaw_max": {
+    "authors": "Bali, Cakici & Whitelaw",
+    "question": "What follows an unusually large daily gain?",
+    "paper": "The authors ask whether investors pay a premium for stocks with lottery-like upside. Their central measure is the largest daily return in the past month. Stocks with high extremes subsequently earn lower average returns in their tests.",
+    "scope": "The reconstruction smooths the extreme by averaging the five highest returns. The fixed large-stock basket also narrows the range of lottery-like stocks that can enter the portfolio.",
+    "steps": [
+      "Sort daily returns within each stock and month",
+      "Average the five highest and rank stocks",
+      "Buy the bottom fifth and short the top fifth next month"
+    ],
+    "failure": "One extraordinary jump and several smaller rallies can change rank when averaged. The two specifications can end up trading different stocks.",
+    "test": "Build parallel rankings from the maximum and the top-five average. Measure membership overlap before comparing returns."
+  },
+  "basu_earnings_yield": {
+    "authors": "Basu",
+    "question": "When does a low price relative to earnings help?",
+    "paper": "Basu compares the performance of portfolios formed on price-to-earnings ratios. A low multiple means a high earnings yield when earnings and price are both positive.",
+    "scope": "These earnings-to-price portfolios test an extreme-group spread. They do not reproduce the paper’s risk adjustments, holding design or exact stock universe.",
+    "steps": [
+      "Read the earnings-to-price portfolios",
+      "Select the highest and lowest yield quintiles",
+      "Subtract the low-yield return from the high-yield return each month"
+    ],
+    "failure": "Loss-making companies complicate the ranking. A negative ratio cannot be interpreted as an especially cheap positive multiple.",
+    "test": "Fix the rules for negative and missing earnings. Compare the same firms by book-to-market and earnings yield, then report how the eligible population changed."
+  },
+  "cooper_gulen_schill_investment": {
+    "authors": "Cooper, Gulen & Schill",
+    "question": "Do rapidly expanding firms subsequently lag?",
+    "paper": "The authors use growth in total assets to bring several forms of corporate expansion into a single measure. They examine whether the firms growing fastest have lower subsequent stock returns.",
+    "scope": "The reconstruction uses the six size and investment portfolios behind the CMA spread. It gives equal weight to two size groups and skips the original firm-level regressions.",
+    "steps": [
+      "Group firms by size and investment",
+      "Subtract aggressive from conservative within each size group",
+      "Average the two daily spreads"
+    ],
+    "failure": "An acquisition and internally funded expansion can produce similar asset growth. One industry’s merger wave may dominate the aggressive leg.",
+    "test": "Separate the two size spreads first. Then compare firms with and without acquisitions using only filings available at the ranking date."
+  },
+  "debondt_thaler_long_term_reversal": {
+    "authors": "De Bondt & Thaler",
+    "question": "Do long-term losers recover?",
+    "paper": "The overreaction hypothesis predicts that extreme past losers can outperform former winners as investors revise excessive pessimism. The paper examines long horizons and the calendar pattern of the reversal.",
+    "scope": "The French sort ranks months 60 through 13 before formation. It excludes the latest year and provides a recurring daily spread instead of following the original cohorts through event time.",
+    "steps": [
+      "Rank by older returns, leaving out the latest year",
+      "Form loser minus winner within each size group",
+      "Average the two daily spreads"
+    ],
+    "failure": "A recovery concentrated in January could make an annual result look persistent even if most months contribute little.",
+    "test": "Recompute the mean with January excluded. Compare it with removing each of the other months in turn to avoid singling out a convenient result."
+  },
+  "fama_french_hml": {
+    "authors": "Fama & French",
+    "question": "Is the value spread stable across time?",
+    "paper": "The paper asks whether a small number of common return factors help explain the behavior of stock and bond portfolios. HML captures the return spread between high and low book-to-market stocks.",
+    "scope": "This reconstruction isolates one traded factor. Its own Sharpe cannot establish how much of another portfolio’s return a multi-factor regression would explain.",
+    "steps": [
+      "Split stocks into small and large groups",
+      "Take high minus low book-to-market in each group",
+      "Average the two value spreads daily"
+    ],
+    "failure": "A positive spread can arise because growth stocks fell. Without the two legs, a value premium is easy to mistake for an absolute gain in cheap stocks.",
+    "test": "Chart the long and short portfolios separately in the weakest year. Then compare earnings yield over the same months."
+  },
+  "fama_french_op_profitability": {
+    "authors": "Fama & French",
+    "question": "What does a single profitability sort capture?",
+    "paper": "The five-factor model adds operating profitability and investment to market, size and value factors. Its profitability factor balances the contribution of small and large companies.",
+    "scope": "This exercise uses a single operating-profitability ranking with quintile endpoints. Its size mix can change with profitability, and it does not implement the full five-factor regression.",
+    "steps": [
+      "Use monthly operating-profitability portfolios",
+      "Select the highest and lowest fifths",
+      "Subtract weak from robust profitability"
+    ],
+    "failure": "If the most profitable firms are also larger, the spread can pick up size exposure. Changing the breakpoints at the same time makes attribution harder.",
+    "test": "Hold the quintile cutoffs fixed and form the spread inside each size group. Compare those results before combining the groups."
+  },
+  "fama_french_smb": {
+    "authors": "Banz",
+    "question": "Where in the size distribution does the premium appear?",
+    "paper": "Banz studies the relationship between market capitalization and risk-adjusted stock returns. The shape of that relationship matters because the smallest companies can behave differently from the rest.",
+    "scope": "The split uses the year of the Banz paper. The portfolio rule comes from the later French size and book-to-market sorts, so it cannot identify a separate effect for the very smallest firms.",
+    "steps": [
+      "Take three book-to-market groups for each size",
+      "Average the three small portfolios and the three large portfolios",
+      "Subtract big from small daily"
+    ],
+    "failure": "A small-company effect confined to microcaps may be faint in broad value-weighted portfolios. Trading the smallest firms can also be expensive.",
+    "test": "Using individual firms, remove the smallest names while freezing the original breakpoints. Recompute the breakpoints in a second test to isolate the change in membership."
+  },
+  "frazzini_pedersen_bab": {
+    "authors": "Frazzini & Pedersen",
+    "question": "What happens when both legs target the same market exposure?",
+    "paper": "The authors study how limits on leverage can affect demand for high-beta assets. Their portfolio compares low- and high-beta securities after adjusting the exposure of both legs.",
+    "scope": "Here the units being scaled are two portfolios. Each leg uses a lagged rolling market beta estimated over up to 60 months with at least 36 observations. Financing frictions are absent.",
+    "steps": [
+      "Take low- and high-beta quintiles less the risk-free return",
+      "Divide each excess return by its own lagged beta",
+      "Subtract scaled high beta from scaled low beta"
+    ],
+    "failure": "An estimated beta near zero turns a modest position into an enormous one. The associated borrowing cost can dominate a gross return.",
+    "test": "Cap absolute exposure before the next rebalance. Count how often the cap binds, then compare the same months with and without borrowing costs."
+  },
+  "gatev_pairs_trading": {
+    "authors": "Gatev, Goetzmann & Rouwenhorst",
+    "question": "Can a pair of historically similar stocks converge again?",
+    "paper": "The paper uses the distance between normalized price paths to select pairs. A trade opens after a large divergence and seeks to earn the return from subsequent convergence.",
+    "scope": "The implementation selects 20 pairs from a fixed basket. It averages returns over open pairs and omits days with no position. The reported daily Sharpe therefore describes active days.",
+    "steps": [
+      "Compare normalized prices over 252 sessions",
+      "Select the 20 closest pairs and monitor for 126 sessions",
+      "Beyond two standard deviations, buy the laggard and short the leader on the next session"
+    ],
+    "failure": "A takeover or a permanent change in one business can break the historical relationship. The spread may remain open until the trading window expires.",
+    "test": "Insert zero returns on idle sessions. Compare active-day and full-calendar Sharpe, then separate trades closed at convergence from those still open at expiry."
+  },
+  "george_hwang_52week_high": {
+    "authors": "George & Hwang",
+    "question": "Does proximity to a previous high change the momentum signal?",
+    "paper": "The paper compares the information in past returns with the information in a stock’s distance from its 52-week high. Two stocks with identical gains can end the year at very different distances from a peak.",
+    "scope": "This version uses a fixed basket and a rolling 252-session maximum with at least 200 observations. It tests the high-price ranking alone.",
+    "steps": [
+      "Divide the latest close by the rolling high",
+      "Rank the ratios at month-end",
+      "Hold the nearest fifth against the farthest fifth next month"
+    ],
+    "failure": "After a market fall, severely depressed firms can rebound together. A portfolio short those firms can lose even while the long side recovers.",
+    "test": "Match firms on trailing return before sorting on distance from the high. Track which leg contributes most during market rebounds."
+  },
+  "jegadeesh_short_term_reversal": {
+    "authors": "Jegadeesh",
+    "question": "How quickly do short-term losers bounce back?",
+    "paper": "Jegadeesh examines predictability in individual stock returns across several lags. The one-month reversal is one part of that pattern. It motivates a portfolio that buys recent losers.",
+    "scope": "The six portfolio series provide the extreme prior-month groups within two size buckets. They cannot reconstruct each stock’s own return history or its execution price.",
+    "steps": [
+      "Rank on the preceding month’s return",
+      "Take loser minus winner within each size group",
+      "Average the two daily spreads"
+    ],
+    "failure": "A last trade at the bid followed by one at the ask can look like a rebound. A strategy crossing the spread may pay away that apparent gain.",
+    "test": "Reform the signal with quote midpoints and delay execution by a session. Report turnover and the cost per trade that would erase the remaining mean."
+  },
+  "jegadeesh_titman_momentum": {
+    "authors": "Jegadeesh & Titman",
+    "question": "How much of a winner’s lead persists?",
+    "paper": "The authors form portfolios from past stock returns and follow winners and losers over several holding horizons. Their evidence concerns portfolio returns over time. A single risk-adjusted number cannot reproduce that design.",
+    "scope": "We average two daily winner-minus-loser spreads ranked on months 12 through 2. The six portfolios cannot reproduce individual-stock deciles or separate overlapping formation cohorts.",
+    "steps": [
+      "Rank on prior returns and skip the latest month",
+      "Subtract losers from winners within two size groups",
+      "Average the two daily spreads"
+    ],
+    "failure": "A sharp rebound in past losers hurts the short leg. A good long-run average can conceal large losses in a small number of rebound months.",
+    "test": "Compare the stock and industry portfolios on identical dates. To test a stock-specific explanation, repeat the stock ranking within each industry."
+  },
+  "lakonishok_cashflow_yield": {
+    "authors": "Lakonishok, Shleifer & Vishny",
+    "question": "Do investors extrapolate past growth too far?",
+    "paper": "The paper asks whether value returns compensate for risk or reflect overly optimistic expectations for glamour companies. The authors examine several measures of value and past growth.",
+    "scope": "The reconstruction uses only cash flow relative to price. It contains no explicit measure of expected growth and no second sort on historical sales.",
+    "steps": [
+      "Group companies by cash flow relative to price",
+      "Keep the extreme quintiles",
+      "Subtract low yield from high yield monthly"
+    ],
+    "failure": "Cash flow can be temporarily high after a reduction in working capital. That can make a deteriorating firm look cheap for a single reporting period.",
+    "test": "Replace current cash flow with a lagged multi-year average and keep the universe fixed. Compare turnover and the membership of the cheapest group."
+  },
+  "litzenberger_ramaswamy_dividend_yield": {
+    "authors": "Litzenberger & Ramaswamy",
+    "question": "Can a dividend spread reveal a tax effect?",
+    "paper": "The paper models how dividend taxation can relate pre-tax expected returns to systematic risk and dividend yield. Identifying that relationship requires accounting for risk and the timing of payouts.",
+    "scope": "This spread ranks dividend payers by yield. It leaves out non-payers and cannot identify investors’ tax rates or estimate a tax coefficient.",
+    "steps": [
+      "Select firms paying dividends",
+      "Form high- and low-yield quintiles",
+      "Subtract low yield from high yield monthly"
+    ],
+    "failure": "A falling price raises trailing yield even if the next dividend is about to be cut. A high-yield portfolio may accumulate distressed firms.",
+    "test": "Separate firms that later cut dividends from those that maintain them for diagnosis only. Never use the later cut to decide who enters the portfolio."
+  },
+  "moskowitz_grinblatt_industry_momentum": {
+    "authors": "Moskowitz & Grinblatt",
+    "question": "Do winning industries explain winning stocks?",
+    "paper": "The paper asks how much individual stock momentum reflects common industry moves. The distinction requires comparing returns across industries with returns among firms in the same industry.",
+    "scope": "The proxy trades 12 broad industries. It measures the between-industry spread directly. Testing the within-industry component would require stock-level observations.",
+    "steps": [
+      "Rank industries over 11 months, skipping the month just ended",
+      "Select three leaders and three laggards at month-end",
+      "Apply equal weights on each side from the next trading session"
+    ],
+    "failure": "A calendar month-end can fall on a weekend. Shifting an already monthly signal one more row can defer the intended trade by an entire month.",
+    "test": "Trace a weekend month-end through the first eligible session. Then compare the two timing rules with identical rankings and zero costs."
+  },
+  "moskowitz_ooi_pedersen_trend": {
+    "authors": "Moskowitz, Ooi & Pedersen",
+    "question": "Can an instrument’s own past return predict its direction?",
+    "paper": "The paper studies trend across 58 instruments. Each position follows that instrument’s own return history, so multiple markets can point in the same direction at once.",
+    "scope": "This reconstruction uses 18 continuous futures price series from Yahoo Finance. The code shifts month-end weights one calendar row and forward-fills them to session dates. The effective trade date can differ from a next-session rule.",
+    "steps": [
+      "Take the sign of each 12-month compounded return",
+      "Scale by a 40% annual target divided by 63-session volatility",
+      "Shift monthly weights and average available positions daily"
+    ],
+    "failure": "A continuous price series can jump at a contract roll. The same jump can affect both the direction signal and the measured payoff.",
+    "test": "Compare explicit contract rolls with the continuous series. Separately change the weight timing to the next session while keeping prices fixed."
+  },
+  "novy_marx_profitability": {
+    "authors": "Novy-Marx",
+    "question": "Does the accounting definition of profitability matter?",
+    "paper": "Novy-Marx examines gross profits relative to total assets as a predictor of average returns. The numerator and denominator define the signal. Changing either changes the firms being compared.",
+    "scope": "The available building blocks sort on operating profitability. They produce a size-balanced RMW proxy. Directly testing the paper would require gross profit and total assets for each firm.",
+    "steps": [
+      "Use six size and operating-profitability portfolios",
+      "Take high minus low profitability for each size",
+      "Average the daily spreads across both sizes"
+    ],
+    "failure": "Two portfolios can agree because they share an operating-profitability input. Even very high correlation between them leaves the gross-profitability hypothesis unresolved.",
+    "test": "First compare the two operating-profitability sorts. Then use the same firms, dates and breakpoints to substitute gross profits divided by assets."
+  },
+  "pontiff_woodgate_issuance": {
+    "authors": "Pontiff & Woodgate",
+    "question": "What follows a change in shares outstanding?",
+    "paper": "The authors investigate the relationship between changes in share count and subsequent stock returns. They also ask whether the predictive relationship is stable across historical periods.",
+    "scope": "This portfolio spread keeps the lowest and highest net issuance quintiles. It does not control for size, investment or the reason shares were issued.",
+    "steps": [
+      "Rank firms by net share issuance",
+      "Keep low and high issuance quintiles",
+      "Subtract high issuance from low issuance monthly"
+    ],
+    "failure": "Equity funding for acquisitions can raise both share count and assets. A return attributed to issuance may overlap with the investment signal.",
+    "test": "Compare issuance and investment over the same months. With firm-level data, repeat the issuance sort within groups of similar asset growth.",
+    "doi": "10.1111/j.1540-6261.2008.01335.x"
+  },
+  "sloan_accruals": {
+    "authors": "Sloan",
+    "question": "Does the cash content of earnings matter?",
+    "paper": "Sloan separates reported earnings into cash flows and accruals. The study asks whether investors recognize that these components can have different persistence when forming expectations for future earnings.",
+    "scope": "The proxy compares low and high accrual portfolios. It measures a return spread without observing earnings forecasts, subsequent forecast errors or announcement reactions.",
+    "steps": [
+      "Sort by the accrual component of earnings",
+      "Retain the bottom and top quintiles",
+      "Subtract high accruals from low accruals monthly"
+    ],
+    "failure": "A rapidly growing firm may accumulate receivables and inventory. A raw accrual ranking can therefore select on growth as well as earnings quality.",
+    "test": "Match firms on sales growth and industry before ranking accruals. Track future earnings and announcement returns separately to test the proposed mechanism.",
+    "url": "https://www.jstor.org/stable/248290"
+  }
+}
