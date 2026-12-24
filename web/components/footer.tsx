@@ -7,6 +7,7 @@ const NAV_COLS = [
       { href: '/getting-started', label: 'Getting started' },
       { href: '/curriculum',      label: 'Curriculum' },
       { href: '/research',        label: 'Research library' },
+      { href: '/blog',            label: 'Blog' },
       { href: '/anomalies',       label: 'Anomaly tracker' },
       { href: '/papers',          label: 'Research papers' },
       { href: '/glossary',        label: 'Glossary' },

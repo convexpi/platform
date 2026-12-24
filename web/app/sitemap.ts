@@ -2,6 +2,7 @@ import { MetadataRoute } from 'next'
 import { createClient } from '@/lib/supabase/server'
 import { FACTORS } from '@/lib/research-data'
 import { LECTURES } from '@/lib/lectures'
+import { articles } from '@/lib/blog'
 import { studyNames } from '@/lib/replication-citations'
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -37,6 +38,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ['/lessons/market-making', 0.6, 'monthly'],
     ['/glossary', 0.5, 'monthly'],
     // Research
+    ['/blog', 0.8, 'weekly'],
     ['/research', 0.9, 'monthly'],
     ['/research/timing', 0.8, 'monthly'],
     ['/research/compare', 0.8, 'monthly'],
@@ -64,6 +66,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   // Research factor pages (statically known).
   const factorRoutes = FACTORS.map(f => entry(`/research/${f.slug}`, 0.8, 'monthly', now))
+  const blogRoutes = articles.map(post => entry('/blog/' + post.slug, 0.7, 'monthly', new Date(post.date)))
   const replicationRoutes = studyNames.map(name => entry('/replications/' + name, 0.8, 'monthly', now))
 
   // DB-backed public content.
@@ -89,14 +92,14 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     surveyRoutes = (surveys ?? []).map(s => entry(`/surveys/${s.slug}`, 0.6, 'monthly', now))
 
     const { data: projects } = await supabase
-      .from('projects').select('slug, published_at').eq('status', 'published')
+      .from('posts').select('slug, published_at').eq('status', 'published')
     projectRoutes = (projects ?? []).map(p => entry(`/projects/${p.slug}`, 0.5, 'weekly', new Date(p.published_at ?? now)))
   } catch {
     // DB unavailable at build time — static routes still served.
   }
 
   return [
-    ...staticRoutes, ...lectureRoutes, ...factorRoutes, ...replicationRoutes,
+    ...staticRoutes, ...blogRoutes, ...lectureRoutes, ...factorRoutes, ...replicationRoutes,
     ...cohortRoutes, ...profileRoutes, ...surveyRoutes, ...projectRoutes,
   ]
 }

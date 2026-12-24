@@ -1,0 +1,48 @@
+import { expect, test } from '@playwright/test'
+import { articles } from '../lib/blog'
+
+test('read the blog from research, change the omission and open the study', async ({ page }) => {
+  await page.goto('/research')
+  await page.getByRole('navigation', { name: 'Research sections' }).getByRole('link', { name: /Blog/ }).click()
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('The ConvexPi blog')
+  await expect(page.getByRole('link', { name: 'RSS feed' })).toHaveAttribute('href', '/blog/feed.xml')
+  const packet = page.getByRole('link', { name: 'Reading packet (PDF)' })
+  await expect(packet).toHaveAttribute('href', '/blog/paper-walkthroughs.pdf')
+  const pdf = await page.request.get('/blog/paper-walkthroughs.pdf')
+  expect(pdf.status()).toBe(200)
+  expect((await pdf.body()).subarray(0, 4).toString()).toBe('%PDF')
+  for (const post of articles) {
+    await page.getByRole('heading', { name: post.title }).click()
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(post.title)
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
+    await page.getByRole('link', { name: /← The ConvexPi blog/ }).click()
+  }
+  await page.getByRole('heading', { name: 'Did one bad year sink value?' }).click()
+  await page.getByRole('combobox', { name: 'Omit one year' }).selectOption('2022')
+  await expect(page.getByText('Without 2022')).toBeVisible()
+  await page.getByRole('link', { name: /Inspect the full value study/ }).click()
+  await expect(page).toHaveURL(/\/replications\/fama_french_hml$/)
+  expect((await page.goto('/blog/no-such-post'))?.status()).toBe(404)
+})
+
+test('trace citations and run the three paper exercises', async ({ page }) => {
+  const papers = articles.filter(post => post.paper)
+  expect(papers.length).toBeGreaterThanOrEqual(3)
+  for (const post of papers) {
+    await page.goto('/blog/' + post.slug)
+    const source = page.getByRole('complementary', { name: 'Original paper' })
+    await expect(source).toContainText(post.paper!.authors)
+    await expect(source.getByRole('link').first()).toHaveAttribute('href', post.paper!.url)
+    if (post.figure === 'discoveries') {
+      await page.getByRole('button', { name: '23% pass' }).click()
+      await expect(page.getByText('21.7%')).toBeVisible()
+    } else if (post.figure === 'reversals') {
+      await page.getByRole('slider').press('Home')
+      await expect(page.getByText('29% · +2.9 bp')).toBeVisible()
+    } else if (post.figure === 'earnings') {
+      await page.getByRole('checkbox').uncheck()
+      await expect(page.getByText('Gain of 3.4 percentage points')).toBeVisible()
+    }
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
+  }
+})

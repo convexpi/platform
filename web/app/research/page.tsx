@@ -83,6 +83,7 @@ export default async function ResearchPage({ searchParams }: {
           <Link href="/research/timing">Timing exercise →</Link>
           <a href="#attempts">Repeated attempts ↓</a>
           <a href="#guides">Factor guides ↓</a>
+          <Link href="/blog">Blog →</Link>
           <Link href="/papers">Paper library →</Link>
           <Link href="/replications">Replications →</Link>
           <Link href="/anomalies">Anomaly tracker →</Link>

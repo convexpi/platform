@@ -79,7 +79,7 @@ export default async function ProjectsPage() {
       )}
 
       <p className="mt-8 text-xs text-muted-foreground">
-        New here? Start from the{' '}
+        <Link className="underline underline-offset-4" href="/blog">Read the ConvexPi blog</Link> · New here? Start from the{' '}
         <a href="https://github.com/convexpi/lab/tree/main/posts/template" target="_blank" rel="noopener noreferrer"
           className="underline underline-offset-4 hover:text-foreground">post template</a>.
       </p>

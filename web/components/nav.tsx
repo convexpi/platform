@@ -97,6 +97,7 @@ export function Nav() {
       label: 'Research',
       items: [
         { href: '/research',     label: 'Factor research' },
+        { href: '/blog',         label: 'Blog' },
         { href: '/surveys',      label: 'Topic surveys' },
         { href: '/papers',       label: 'Papers' },
         { href: '/anomalies',    label: 'Anomaly graveyard' },
