@@ -77,7 +77,7 @@ export async function runComparison() {
   const response = await fetch(PANEL, { signal: AbortSignal.timeout(20000) })
   if (!response.ok) throw new Error('The industry file could not be downloaded.')
   const buffer = await response.arrayBuffer()
-  const bytes = new Uint8Array(await crypto.subtle.digest('SHA-256', buffer))
+  const bytes = new Uint8Array(await crypto.subtle.digest('SHA-256', new Uint8Array(buffer)))
   if (Array.from(bytes, n => n.toString(16).padStart(2, '0')).join('') !== HASH) {
     throw new Error('The data file has changed. This exercise requires the April 2026 release.')
   }

@@ -1,6 +1,14 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  async redirects() {
+    return [{
+      source: '/docs/:path*',
+      destination: 'https://convexpi.github.io/missions/:path*',
+      permanent: false,
+    }];
+  },
+
   // Next 16 blocks the dev server's client bundles when a page is opened from a non-localhost
   // origin (e.g. the printed Network URL / LAN IP), which leaves pages server-rendered but never
   // hydrated. Allow LAN access in dev; add your machine's LAN IP here if it differs.

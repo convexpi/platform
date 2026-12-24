@@ -23,13 +23,19 @@ test('landing page renders ConvexPi brand', async ({ page }) => {
 
 test('landing page has a call-to-action link', async ({ page }) => {
   await page.goto('/')
-  // Either "Get started" or "Sign in" visible to unauthenticated visitors
-  const cta = page.getByRole('link', { name: /get started|sign in/i }).first()
+  const cta = page.getByRole('link', { name: 'Begin with Mission 1', exact: true })
   await expect(cta).toBeVisible()
+  await expect(cta).toHaveAttribute('href', '/getting-started')
 })
 
 test('nav reaches the competitions page', async ({ page }) => {
   await page.goto('/')
+  const menu = page.getByRole('button', { name: 'Open menu' })
+  if (await menu.isVisible()) {
+    await menu.click()
+    await expect(page.getByRole('dialog').getByRole('link', { name: 'Competitions' })).toHaveAttribute('href', '/compete')
+    return
+  }
   // /compete sits inside the "Practice" dropdown, which mounts its items on open. The items render
   // as role=menuitem (not link), and a regex `name` is matched against the WHOLE accessible name —
   // so the old `getByRole('link', { name: /Compete/i })` could never match the "Competitions" label.
