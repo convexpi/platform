@@ -144,6 +144,12 @@ export default async function ResearchPage({ searchParams }: {
             </Link>
           ))}
         </div>
+        <p className="mt-4 text-sm">
+          <a className="text-teal-800 underline underline-offset-4" href="/research/three-paper-checks.ipynb" download>
+            Download all three exercises as a Jupyter notebook
+          </a>
+          <span className="text-muted-foreground"> · Runs offline with Python 3</span>
+        </p>
       </section>
 
       <h2 id="guides" className="font-serif text-3xl scroll-mt-24">Factor guides</h2>
