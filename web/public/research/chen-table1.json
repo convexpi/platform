@@ -1,0 +1,97 @@
+{
+  "source": "https://raw.githubusercontent.com/chenandrewy/mostly-true/c8d8ae080b8bb7835c3ab4454248a255fab27cd4/ez-table.xlsx",
+  "sha256": "1be70049cc3ad39e218560fa3922f17286691d0812d6e3f51e71f7ef4ba9fc98",
+  "sheet": "ez-combined",
+  "rows": [
+    {
+      "row": 5,
+      "study": "Yan and Zheng (2017)",
+      "panel": "A",
+      "workbook": 20,
+      "printed": 20,
+      "target": 25,
+      "calculated": 25.0,
+      "fromPrint": 25.0
+    },
+    {
+      "row": 9,
+      "study": "Chordia, Goyal and Saretto (2020)",
+      "panel": "A",
+      "workbook": 23,
+      "printed": 23,
+      "target": 22,
+      "calculated": 21.73913043478261,
+      "fromPrint": 21.73913043478261
+    },
+    {
+      "row": 13,
+      "study": "Chen et al. (2025)",
+      "panel": "A",
+      "workbook": 20,
+      "printed": 20,
+      "target": 25,
+      "calculated": 25.0,
+      "fromPrint": 25.0
+    },
+    {
+      "row": 20,
+      "study": "Green, Hand and Zhang (2013)",
+      "panel": "B",
+      "workbook": 5.1,
+      "printed": 5.1,
+      "target": 10,
+      "calculated": 9.531472356638782,
+      "fromPrint": 9.531472356638782
+    },
+    {
+      "row": 22,
+      "study": "Chen and Zimmermann (2020)",
+      "panel": "B",
+      "workbook": 4.6,
+      "printed": 4.6,
+      "target": 11,
+      "calculated": 10.79052766974223,
+      "fromPrint": 10.79052766974223
+    },
+    {
+      "row": 24,
+      "study": "Harvey, Liu and Zhu (2016)",
+      "panel": "B",
+      "workbook": 4.2,
+      "printed": 4.2,
+      "target": 12,
+      "calculated": 12.41032542311506,
+      "fromPrint": 12.41032542311506
+    },
+    {
+      "row": 26,
+      "study": "McLean and Pontiff (2016)",
+      "panel": "B",
+      "workbook": 3.55,
+      "printed": 3.6,
+      "target": 18,
+      "calculated": 18.16979305707385,
+      "fromPrint": 17.451714787309207
+    },
+    {
+      "row": 28,
+      "study": "Jensen, Kelly and Pedersen (2021)",
+      "panel": "B",
+      "workbook": 3.56,
+      "printed": 3.6,
+      "target": 18,
+      "calculated": 18.020125100773775,
+      "fromPrint": 17.451714787309207
+    },
+    {
+      "row": 30,
+      "study": "Jacobs and Müller (2020)",
+      "panel": "B",
+      "workbook": 3.08,
+      "printed": 3.1,
+      "target": 32,
+      "calculated": 31.85803938968581,
+      "fromPrint": 30.803235421523198
+    }
+  ]
+}

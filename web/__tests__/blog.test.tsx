@@ -1,13 +1,15 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it, vi } from 'vitest'
 import { fireEvent, render, screen } from '@testing-library/react'
-import { articles, blogUrl } from '@/lib/blog'
+import { articles, blogUrl, issueLabel } from '@/lib/blog'
 import { scoreYears } from '@/lib/replication-sensitivity'
 import archive from '@/public/research/study-results.json'
 import { compareTiming, PANEL } from '@/lib/timing-lab'
 import { GET } from '@/app/blog/feed.xml/route'
 import { Figure } from '@/app/blog/figures'
 import { generateStaticParams } from '@/app/blog/[slug]/page'
+import { Bounds } from '@/app/research/false-discoveries/bounds'
+import { rows } from '@/public/research/chen-table1.json'
 import sitemap from '@/app/sitemap'
 
 vi.mock('@/lib/supabase/server', () => ({
@@ -25,6 +27,14 @@ vi.mock('@/lib/supabase/server', () => ({
 }))
 
 describe('blog', () => {
+  it('keeps weekly issue labels separate from publication and feed dates', () => {
+    const issues = articles.filter(a => a.issueDate && a.date === '2026-12-24')
+    expect(issues.map(post => issueLabel(post).date)).toEqual([
+      '2026-12-24', '2026-12-17', '2026-12-10', '2026-12-03', '2026-11-26', '2026-11-19',
+    ])
+    expect(issueLabel({ ...issues[0], issueDate: undefined }).label).toBe('24 December 2026')
+  })
+
   it('lists the same dated editorial articles in RSS, static routes and the sitemap', async () => {
     const response = GET()
     expect(response.headers.get('Content-Type')).toContain('application/rss+xml')
@@ -33,6 +43,7 @@ describe('blog', () => {
     const items = Array.from(feed.querySelectorAll('item'))
     const paths = (await sitemap()).map(entry => new URL(entry.url).pathname)
     expect(paths).toContain('/blog')
+    expect(paths).toContain('/research/false-discoveries')
     expect(paths).toContain('/projects/community-example')
     expect(items).toHaveLength(articles.length)
     expect(generateStaticParams().map(p => p.slug)).toEqual(articles.map(a => a.slug))
@@ -78,6 +89,30 @@ describe('blog', () => {
 })
 
 describe('paper walkthroughs', () => {
+  it('reproduces the nine Python results and identifies all three rounding differences', () => {
+    render(<Bounds />)
+    expect(screen.getByText('9 of 9')).toBeVisible()
+    const check = (key: 'calculated' | 'fromPrint') => {
+      const actual = screen.getAllByRole('row').filter(row => row.querySelector('td'))
+      expect(actual).toHaveLength(9)
+      actual.forEach((tr, i) => {
+        const [input, result, target] = tr.querySelectorAll('td')
+        const row = rows[i]
+        expect(input).toHaveTextContent(String(key === 'calculated' ? row.workbook : row.printed))
+        expect(result).toHaveTextContent(row[key].toFixed(3) + '%')
+        expect(target).toHaveTextContent(row.target + '%')
+      })
+    }
+    check('calculated')
+    fireEvent.click(screen.getByRole('button', { name: 'Printed table' }))
+    check('fromPrint')
+    expect(screen.getByText('6 of 9')).toBeVisible()
+    expect(screen.getAllByText('Rounds to 17%')).toHaveLength(2)
+    expect(screen.getByText('Rounds to 31%')).toBeVisible()
+    fireEvent.click(screen.getByRole('button', { name: 'Workbook' }))
+    expect(screen.getByText('9 of 9')).toBeVisible()
+  })
+
   it('matches the worked examples in Chen’s Table 1 and keeps the bound within 100%', () => {
     render(<Figure kind="discoveries" />)
     expect(screen.getByText('25%')).toBeVisible()

@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import type { Metadata } from 'next'
 import { ArrowRight, Download, Rss } from 'lucide-react'
-import { articles, blogUrl, dateLabel, feedUrl, type Article } from '@/lib/blog'
+import { articles, blogUrl, issueLabel, feedUrl, type Article } from '@/lib/blog'
 import { Figure } from './figures'
 
 export const metadata: Metadata = {
@@ -11,9 +11,10 @@ export const metadata: Metadata = {
 }
 
 function Line({ post }: { post: Article }) {
-  return <p className="flex items-center gap-3 text-xs">
+  const issue = issueLabel(post)
+  return <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
     <span className="uppercase font-semibold tracking-widest text-teal-800">{post.category}</span>
-    <time className="border-l pl-3 text-muted-foreground" dateTime={post.date}>{dateLabel(post.date)}</time>
+    <time className="border-l pl-3 text-muted-foreground" dateTime={issue.date}>{issue.label}</time>
   </p>
 }
 

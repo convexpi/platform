@@ -106,6 +106,12 @@ export default async function ResearchPage({ searchParams }: {
         </div>
       </section>
       <AttemptStudy />
+      <p className="mb-10 text-sm">
+        How many promising signals could be false discoveries?{' '}
+        <Link href="/research/false-discoveries" className="underline underline-offset-4 text-teal-800">
+          Reproduce Chen’s nine estimates in Python →
+        </Link>
+      </p>
 
       {/* Topic surveys — the deep syntheses */}
       {surveys.length > 0 && (

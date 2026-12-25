@@ -11,6 +11,7 @@ export const walkthroughs: PaperWalkthrough[] = [
     slug: 'how-many-signals-are-flukes',
     title: 'How many stock signals are flukes?',
     date: '2026-12-24',
+    issueDate: '2026-12-24',
     category: 'Paper walkthrough',
     paper: {
       title: 'Most Claimed Statistical Findings in Cross-Sectional Return Predictability Are Likely True',
@@ -49,6 +50,7 @@ export const walkthroughs: PaperWalkthrough[] = [
       },
     ],
     links: [
+      { href: '/research/false-discoveries', label: 'Reproduce all nine bounds in Table 1 and check the rounding' },
       { href: '/research/factor-zoo', label: 'Explore the factor zoo and the multiple-testing problem' },
       { href: '/blog/five-chances-to-get-lucky', label: 'See how much the winning score can improve by chance' },
     ],
@@ -57,6 +59,7 @@ export const walkthroughs: PaperWalkthrough[] = [
     slug: 'reversals-on-two-clocks',
     title: 'Which price moves reverse first?',
     date: '2026-12-24',
+    issueDate: '2026-12-17',
     category: 'Paper walkthrough',
     paper: {
       title: 'Asymmetric Reversals',
@@ -101,6 +104,7 @@ export const walkthroughs: PaperWalkthrough[] = [
     slug: 'ai-and-the-earnings-clock',
     title: 'Could you have traded on that earnings call?',
     date: '2026-12-24',
+    issueDate: '2026-12-10',
     category: 'Paper walkthrough',
     paper: {
       title: 'Assessing the Benefits of Optimized Agentic AI Systems for Asset Pricing',

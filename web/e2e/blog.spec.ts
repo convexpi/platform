@@ -12,8 +12,14 @@ test('read the blog from research, change the omission and open the study', asyn
   expect(pdf.status()).toBe(200)
   expect((await pdf.body()).subarray(0, 4).toString()).toBe('%PDF')
   for (const post of articles) {
+    const date = post.issueDate ?? post.date
+    const card = page.getByRole('article').filter({ has: page.getByRole('heading', { name: post.title }) })
+    await expect(card.locator('time')).toHaveAttribute('datetime', date)
+    const label = await card.locator('time').innerText()
     await page.getByRole('heading', { name: post.title }).click()
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(post.title)
+    await expect(page.locator('article header time')).toHaveAttribute('datetime', date)
+    await expect(page.locator('article header time')).toHaveText(label)
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
     await page.getByRole('link', { name: /← The ConvexPi blog/ }).click()
   }
@@ -44,5 +50,25 @@ test('trace citations and run the three paper exercises', async ({ page }) => {
       await expect(page.getByText('Gain of 3.4 percentage points')).toBeVisible()
     }
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
+  }
+})
+
+test('reproduce the false discovery table and inspect its inputs', async ({ page }) => {
+  await page.goto('/blog/how-many-signals-are-flukes')
+  await page.getByRole('link', { name: /Reproduce all nine/ }).click()
+  await expect(page).toHaveURL(/\/research\/false-discoveries$/)
+  await expect(page.getByText('9 of 9')).toBeVisible()
+  await page.getByRole('button', { name: 'Printed table' }).click()
+  await expect(page.getByText('6 of 9')).toBeVisible()
+  await expect(page.getByText('Rounds to 31%')).toBeVisible()
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
+  await page.getByRole('button', { name: 'Workbook' }).click()
+  await expect(page.getByText('9 of 9')).toBeVisible()
+  for (const name of ['Download Python', 'Inputs and results (JSON)']) {
+    const link = page.getByRole('link', { name })
+    const response = await page.request.get((await link.getAttribute('href'))!)
+    expect(response.ok()).toBe(true)
+    if (name === 'Download Python') expect(await response.text()).toContain('def reproduce(')
+    else expect((await response.json()).rows).toHaveLength(9)
   }
 })

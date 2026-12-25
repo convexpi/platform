@@ -184,6 +184,12 @@ export default async function ReplicationsPage() {
         </div>
       </div>
 
+      <p className="mb-6 text-sm">
+        How much does rounding matter?{' '}
+        <Link href="/research/false-discoveries" className="text-teal-800 underline underline-offset-4">
+          Check all nine rows of Chen’s false discovery table →
+        </Link>
+      </p>
       <Link href="/research/compare" className="flex flex-wrap gap-4 items-center justify-between bg-brand-navy text-white px-5 py-5 mb-6 rounded-xl hover:bg-teal-950">
         <div><h2 className="font-serif text-2xl">Two strategies, one calendar</h2>
           <p className="text-sm mt-1 text-white/85">Compare 16 reconstructions on matching months. Download the returns and check the math.</p>

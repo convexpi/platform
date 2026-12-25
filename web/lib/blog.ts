@@ -7,6 +7,7 @@ export type Article = {
   slug: string
   title: string
   date: string
+  issueDate?: string
   category: string
   summary: string
   intro: string
@@ -29,6 +30,7 @@ export const articles: Article[] = [
   {
     slug: 'value-without-2020',
     date: '2026-12-24',
+    issueDate: '2026-12-03',
     category: 'Replication',
     title: 'Did one bad year sink value?',
     summary: 'In 2020, the gap between cheap and expensive stocks cost the value portfolio 30.5%. Take that year out of the record. How much of the original result comes back?',
@@ -66,6 +68,7 @@ export const articles: Article[] = [
   {
     slug: 'the-sunday-rebalance',
     date: '2026-12-24',
+    issueDate: '2026-11-26',
     category: 'Methods',
     title: 'The month that ended on a Sunday',
     summary: 'Two industry portfolios use the same rankings. On Monday morning, one shorts financial firms and the other shorts chemicals. Follow the dates to find out why.',
@@ -97,6 +100,7 @@ export const articles: Article[] = [
   {
     slug: 'five-chances-to-get-lucky',
     date: '2026-12-24',
+    issueDate: '2026-11-19',
     category: 'Experiments',
     title: 'Five chances to get lucky',
     summary: 'How much can a score improve when the only skill involved is picking the best of five? A classroom experiment starts with random weights.',
@@ -127,6 +131,12 @@ export const articles: Article[] = [
   },
 ]
 
-export function dateLabel(date: string) {
+export function issueLabel(post: Article) {
+  const date = post.issueDate ?? post.date
+  const label = dateLabel(date)
+  return { date, label: post.issueDate ? label + ' issue' : label }
+}
+
+function dateLabel(date: string) {
   return new Intl.DateTimeFormat('en-GB', { dateStyle: 'long', timeZone: 'UTC' }).format(new Date(date))
 }

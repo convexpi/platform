@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
-import { articles, blogUrl, dateLabel, feedUrl } from '@/lib/blog'
+import { articles, blogUrl, issueLabel, feedUrl } from '@/lib/blog'
 import { Figure } from '../figures'
 
 type Props = { params: Promise<{ slug: string }> }
@@ -28,13 +28,14 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
 
 export default async function Post(props: Props) {
   const post = await getArticle(props)
+  const issue = issueLabel(post)
   return <article className="mx-auto max-w-3xl px-5 py-10 sm:py-14">
     <header>
       <Link className="text-sm hover:underline" href="/blog">← The ConvexPi blog</Link>
       <p className="mt-8 text-xs font-semibold uppercase tracking-widest text-teal-800">{post.category}</p>
       <h1 className="font-serif text-5xl sm:text-7xl mt-3 text-balance">{post.title}</h1>
       <p className="text-sm text-muted-foreground mt-5 border-b pb-5">
-        ConvexPi · <time dateTime={post.date}>{dateLabel(post.date)}</time>
+        ConvexPi · <time dateTime={issue.date}>{issue.label}</time>
       </p>
     </header>
     {post.paper && <aside aria-label="Original paper" className="border-l-2 border-teal-700 pl-4 mt-6 text-sm leading-relaxed">
