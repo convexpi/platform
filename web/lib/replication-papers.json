@@ -174,7 +174,7 @@
     "paper": "Jegadeesh examines predictability in individual stock returns across several lags. The one-month reversal is one part of that pattern. It motivates a portfolio that buys recent losers.",
     "scope": "The six portfolio series provide the extreme prior-month groups within two size buckets. They cannot reconstruct each stock’s own return history or its execution price.",
     "steps": [
-      "Rank on the preceding month’s return",
+      "Rank each day on roughly one month of trailing returns",
       "Take loser minus winner within each size group",
       "Average the two daily spreads"
     ],

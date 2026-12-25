@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import { fits } from '@/lib/earnings-clock'
 
 const number = (n: number) => Number(n.toFixed(1)).toString()
 const panel = 'rounded-xl border bg-card p-5 sm:p-7'
@@ -59,7 +60,7 @@ export function ReversalClock() {
 export function EarningsFit() {
   const [surprise, setSurprise] = useState(true)
   // Table 7, columns 1 and 3 or 2 and 4. Keep the control identical across the pair.
-  const [base, rules] = surprise ? [14.1, 17.1] : [10.3, 13.7]
+  const [base, rules] = fits.filter(row => row.surprise === surprise).map(row => row.fit)
   return <section aria-labelledby="earnings-title" className={panel}>
     <h2 id="earnings-title" className="font-serif text-3xl">Compare the same inputs</h2>
     <p className={instruction}>Share of variation in market-adjusted return ranks explained by each regression (R²).</p>

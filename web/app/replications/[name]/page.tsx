@@ -110,6 +110,7 @@ export default async function ReplicationStudy({ params }: Props) {
           </div>
         </li>)}
       </ol>
+      {name === 'jegadeesh_short_term_reversal' && <Link className={'inline-block mt-4 text-sm ' + link} href="/research/reversal-timing">See which daily moves a monthly test misses →</Link>}
       {name === 'moskowitz_grinblatt_industry_momentum' && <Link className={'inline-block mt-4 text-sm ' + link} href="/research/timing">Trace the trade after a weekend month-end →</Link>}
     </figure>
 

@@ -90,13 +90,14 @@ export const walkthroughs: PaperWalkthrough[] = [
       {
         heading: 'A test our current portfolio cannot run',
         paragraphs: [
-          'The ConvexPi short-term reversal study ranks stocks on the previous month’s total return and combines the two sides into a spread. That is a useful starting point. It has already combined the positive and negative shocks, and it lacks the firm-level residuals needed to recover the two paths.',
+          'The ConvexPi short-term reversal study uses portfolios formed daily from roughly one month of trailing returns and combines the two sides into a spread. That is a useful starting point. It has already combined the positive and negative shocks, and it lacks the firm-level residuals needed to recover the two paths.',
           'For a closer test, record the signal date for each stock, group residuals by sign and match their absolute sizes. Track the two groups separately after one, five and twenty sessions. Set the first executable price before computing returns. Then charge for the extra turnover. Which side loses more when the opening trade is delayed by a day?',
         ],
       },
     ],
     links: [
-      { href: '/replications/jegadeesh_short_term_reversal', label: 'Check how the prior-month reversal portfolio is built' },
+      { href: '/research/reversal-timing', label: 'Rebuild the timing weights in Appendix C' },
+      { href: '/replications/jegadeesh_short_term_reversal', label: 'Check how the daily reversal portfolio is built' },
       { href: '/research/compare?a=jegadeesh_short_term_reversal&b=debondt_thaler_long_term_reversal&start=1990&end=2025', label: 'Compare short and long reversal horizons over 1990–2025' },
     ],
   },
@@ -143,6 +144,7 @@ export const walkthroughs: PaperWalkthrough[] = [
       },
     ],
     links: [
+      { href: '/research/earnings-clock', label: 'Check all four regressions in Table 7 and move the entry price' },
       { href: '/research/timing', label: 'Trace what happens when the trade date changes' },
       { href: '/research/earnings-revisions', label: 'Explore how prices drift after earnings announcements' },
     ],

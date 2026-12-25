@@ -73,7 +73,7 @@ export const notes: Record<string, Note> = {
   },
   jegadeesh_short_term_reversal: {
     label: 'Short-term reversal', peer: 'debondt_thaler_long_term_reversal',
-    method: 'Buy recent losers and short winners using the prior-month sort. Average across the two size groups.',
+    method: 'Buy recent losers and short winners using a daily sort on roughly one month of trailing returns. Average across the two size groups.',
     question: 'How much of this fast reversal could survive the cost of trading both legs?',
   },
   debondt_thaler_long_term_reversal: {

@@ -1,3 +1,4 @@
+import { Suspense } from 'react'
 import { AttemptStudy } from './attempt-study'
 import { StudyExplorer } from './study-explorer'
 import Link from 'next/link'
@@ -58,15 +59,36 @@ function FactorCard({ factor }: { factor: Factor }) {
   )
 }
 
+async function TopicSurveys() {
+  const db = await createClient()
+  const { data: surveyRows } = await db.from('surveys')
+    .select('slug, title, summary').eq('status', 'published').order('title')
+  const surveys = (surveyRows ?? []) as { slug: string; title: string; summary: string | null }[]
+  if (!surveys.length) return null
+  return (
+    <section className="mb-12">
+      <h2 className="text-xs font-semibold tracking-widest text-muted-foreground uppercase mb-4">Topic surveys</h2>
+      <div className="grid md:grid-cols-2 gap-4">
+        {surveys.map(s => (
+          <Link key={s.slug} href={`/surveys/${s.slug}`}
+            className="group block rounded-xl border bg-card hover:border-primary/40 hover:shadow-sm transition-all p-5">
+            <h3 className="font-semibold text-foreground group-hover:text-primary transition-colors">{s.title}</h3>
+            {s.summary && <p className="text-sm text-muted-foreground leading-snug mt-1 line-clamp-2">{s.summary}</p>}
+          </Link>
+        ))}
+      </div>
+      <p className="text-xs text-muted-foreground mt-3">
+        Surveys synthesize the paper-wiki library into a narrative per topic. The factor cards above are the quick reference.
+      </p>
+    </section>
+  )
+}
+
 export default async function ResearchPage({ searchParams }: {
   searchParams: Promise<{ study?: string }>
 }) {
   const { study } = await searchParams
   const categories = [...new Set(FACTORS.map(f => f.category))]
-  const db = await createClient()
-  const { data: surveyRows } = await db.from('surveys')
-    .select('slug, title, summary').eq('status', 'published').order('title')
-  const surveys = (surveyRows ?? []) as { slug: string; title: string; summary: string | null }[]
 
   return (
     <div className="container mx-auto px-4 py-12 max-w-5xl">
@@ -82,6 +104,7 @@ export default async function ResearchPage({ searchParams }: {
           <Link href="/research/compare">Compare strategies →</Link>
           <Link href="/research/timing">Timing exercise →</Link>
           <a href="#attempts">Repeated attempts ↓</a>
+          <a href="#papers">Paper exercises ↓</a>
           <a href="#guides">Factor guides ↓</a>
           <Link href="/blog">Blog →</Link>
           <Link href="/papers">Paper library →</Link>
@@ -106,31 +129,22 @@ export default async function ResearchPage({ searchParams }: {
         </div>
       </section>
       <AttemptStudy />
-      <p className="mb-10 text-sm">
-        How many promising signals could be false discoveries?{' '}
-        <Link href="/research/false-discoveries" className="underline underline-offset-4 text-teal-800">
-          Reproduce Chen’s nine estimates in Python →
-        </Link>
-      </p>
-
-      {/* Topic surveys — the deep syntheses */}
-      {surveys.length > 0 && (
-        <section className="mb-12">
-          <h2 className="text-xs font-semibold tracking-widest text-muted-foreground uppercase mb-4">Topic surveys</h2>
-          <div className="grid md:grid-cols-2 gap-4">
-            {surveys.map(s => (
-              <Link key={s.slug} href={`/surveys/${s.slug}`}
-                className="group block rounded-xl border bg-card hover:border-primary/40 hover:shadow-sm transition-all p-5">
-                <h3 className="font-semibold text-foreground group-hover:text-primary transition-colors">{s.title}</h3>
-                {s.summary && <p className="text-sm text-muted-foreground leading-snug mt-1 line-clamp-2">{s.summary}</p>}
-              </Link>
-            ))}
-          </div>
-          <p className="text-xs text-muted-foreground mt-3">
-            Surveys synthesize the paper-wiki library into a narrative per topic. The factor cards below are the quick reference.
-          </p>
-        </section>
-      )}
+      <section id="papers" className="mb-12 scroll-mt-24">
+        <h2 className="font-serif text-3xl">Paper exercises</h2>
+        <p className="mt-2 mb-5 text-sm text-muted-foreground">Check one calculation from each paper in your browser or download the Python code.</p>
+        <div className="grid gap-4 md:grid-cols-3">
+          {[
+            ['false-discoveries', 'Chen · Table 1', 'Do the rounded inputs reproduce all nine bounds?'],
+            ['reversal-timing', 'Baldi-Lanfranchi et al. · Appendix C', 'Which daily moves can a monthly test capture?'],
+            ['earnings-clock', 'Koijen and Levy · Table 7', 'How much does the rulebook explain?'],
+          ].map(([slug, source, question]) => (
+            <Link key={slug} href={'/research/' + slug} className="border rounded-xl bg-card p-5 hover:border-teal-800">
+              <p className="text-xs font-medium text-teal-800">{source}</p>
+              <h3 className="font-serif text-2xl mt-2">{question} →</h3>
+            </Link>
+          ))}
+        </div>
+      </section>
 
       <h2 id="guides" className="font-serif text-3xl scroll-mt-24">Factor guides</h2>
       <p className="text-sm mt-2 mb-4 text-muted-foreground">Each guide includes a question to test, related measurements and papers. The ratings and typical ranges below are editorial summaries. Individual studies use different samples.</p>
@@ -156,6 +170,10 @@ export default async function ResearchPage({ searchParams }: {
           </section>
         )
       })}
+
+      <Suspense fallback={<p role="status" className="text-sm mb-8">Loading topic surveys…</p>}>
+        <TopicSurveys />
+      </Suspense>
 
       {/* Reading list intro */}
       <section className="border-t pt-10 mt-4">

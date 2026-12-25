@@ -28,6 +28,7 @@ export default function Blog() {
     <header className="flex flex-wrap items-center justify-between gap-4 border-b border-brand-navy pb-6">
       <h1 className="font-serif text-5xl sm:text-7xl">The ConvexPi blog</h1>
       <div className="flex flex-wrap gap-x-6 gap-y-3 text-sm font-medium">
+        <Link className="hover:underline" href="/research#papers">Paper exercises →</Link>
         <a className="inline-flex items-center gap-2 hover:underline" href="/blog/paper-walkthroughs.pdf" download>
           <Download size={16} aria-hidden="true" /> Reading packet (PDF)
         </a>

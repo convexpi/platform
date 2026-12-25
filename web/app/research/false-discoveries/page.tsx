@@ -13,7 +13,7 @@ const link = 'text-teal-800 underline underline-offset-4'
 export default function FalseDiscoveries() {
   return <article className="mx-auto max-w-3xl px-5 py-12">
     <nav className="flex flex-wrap gap-4 text-sm">
-      <Link href="/research">← Research library</Link>
+      <Link href="/research#papers">← Paper exercises</Link>
       <Link href="/blog/how-many-signals-are-flukes" className={link}>Read the paper walkthrough</Link>
     </nav>
     <header className="mt-9">
