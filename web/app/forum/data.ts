@@ -120,7 +120,14 @@ export async function loadForum(db: Database, params: Params, viewer: string | n
   const mine = await ownVotes(db, viewer, targets)
   const score = subject ? await db.from('forum_scores').select('score').eq('target', subject.path).maybeSingle() : null
   if (score?.error) throw score.error
+  const [reviews, ownReview] = thread?.replication_task ? await Promise.all([
+    db.from('replication_reviews').select('matched,different,blocked').eq('id',thread.id).single(),
+    viewer ? db.from('forum_entries').select('id').eq('parent_id',thread.id)
+      .eq('author_id',viewer).not('review_outcome','is',null).maybeSingle() : null,
+  ]) : [null, null]
   const labels = new Map(catalog.map(r => [r.path, r.title]))
   return { view, q, area, room, page, sort, following, subject, subjectScore: score?.data?.score ?? 0, entries,
-    mine, research, thread, more, labels }
+    mine, research, thread, more, labels,
+    counts: reviews?.data, ownReview: ownReview?.data?.id,
+    canReview: !!viewer && !!reviews?.data && viewer !== thread?.author_id && !ownReview?.data && !ownReview?.error }
 }

@@ -8,6 +8,9 @@ import { Composer, Controls, FollowQuestion, Voting } from '@/components/forum/i
 import { Byline, Message } from '@/components/forum/message'
 import { CommunityChallenge } from '@/components/forum/challenge'
 import { Room } from '@/components/forum/room'
+import { outcomes } from '@/lib/replication-review'
+import { ReviewSummary } from '@/components/forum/review-counts'
+import { BaselineCheck } from '@/components/forum/baseline'
 import { loadForum } from './data'
 
 export const metadata = {
@@ -64,7 +67,8 @@ export default async function ForumPage({ searchParams }: { searchParams: Promis
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs mb-2">
         <Link className={'rounded bg-secondary px-2 py-1 ' + link} href={'/forum?area=' + entry.area}>{areas[entry.area].label}</Link>
         {accepted && <span className="flex gap-1 items-center font-semibold text-teal-800"><Check size={14} /> Accepted answer</span>}
-        {entry.accepted_id && <span className="font-medium text-teal-800">✓ Solved</span>}
+        {entry.review_outcome && <span className="font-semibold rounded bg-secondary px-2 py-1">Review · {outcomes[entry.review_outcome]}</span>}
+        {entry.accepted_id && !entry.replication_task && <span className="font-medium text-teal-800">✓ Solved</span>}
         {review && <Link className={link} href={destination}>View context ↗</Link>}
         <Byline entry={entry} />
       </div>
@@ -141,7 +145,20 @@ export default async function ForumPage({ searchParams }: { searchParams: Promis
         </div>}
         {thread && <>
           {entryCard(thread)}
-          <div className="my-5"><Composer parent={thread.id} area={thread.area} signedIn={!!viewer} back={back} /></div>
+          {thread.replication_task && <section aria-label="Community reviews" className="my-5 p-4 sm:p-5 rounded-xl bg-card border space-y-3">
+            <div className="flex justify-between gap-3 flex-wrap items-center">
+              <h2 className="font-serif text-2xl">Community reviews</h2>
+              <Link className={link + ' text-sm'} href="/teams/reviews">Review queue →</Link>
+            </div>
+            {result.counts ? <ReviewSummary counts={result.counts}/> : <p role="status">Review counts unavailable.</p>}
+            <p className="text-sm text-muted-foreground leading-relaxed">Each reviewer can record one outcome. Votes and accepted answers do not change the counts.</p>
+            {result.ownReview ? <Link className={'block text-sm ' + link} href={back + '&answer=' + result.ownReview + '#entry-' + result.ownReview}>Your review →</Link> :
+              <p className="text-sm">{viewer === thread.author_id ? 'Other members can review your result.' :
+                result.canReview ? 'Tried it yourself? Select a review outcome below and share the evidence.' :
+                !viewer ? <Link className={link} href={'/login?next=' + encodeURIComponent(back)}>Sign in to review →</Link> : null}</p>}
+            {thread.subject && <BaselineCheck study={thread.subject.slice('/replications/'.length)}/>}
+          </section>}
+          <div className="my-5"><Composer key={thread.id} canReview={result.canReview} parent={thread.id} area={thread.area} signedIn={!!viewer} back={back} /></div>
           {thread.answers > 0 && <h2 className="text-xl font-serif mb-4">Answers · Accepted first, then by score</h2>}
         </>}
         {view === 'following' && <div className="flex flex-wrap items-center gap-3 justify-between mb-4">
@@ -185,6 +202,7 @@ export default async function ForumPage({ searchParams }: { searchParams: Promis
           <h2 className="font-serif text-2xl mt-2">Build in the open</h2>
           <p className="text-sm mt-2 text-white/80 leading-relaxed">Run a replication, publish your notebook, or help someone reproduce a result.</p>
           <div className="grid text-sm mt-4 gap-3 text-[#edd097]">
+            <Link href="/teams/reviews">Review a replication →</Link>
             <Link href="/community">Meet the researchers →</Link>
             <Link href="/replications">Find a replication →</Link>
             <Link href="/projects/new">Share a GitHub project →</Link>

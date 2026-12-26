@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { Bell, Check, ChevronDown, ChevronUp, Flag, MessageCircle, Plus, Trash2 } from 'lucide-react'
 import { discussion, forumReturn, areas, areaKeys, type Area, type Command, type Vote } from '@/lib/forum'
+import { outcomes, isOutcome } from '@/lib/replication-review'
 import { participate, researchTally } from '@/app/forum/actions'
 
 export const primary = 'inline-flex items-center gap-2 text-sm font-medium bg-brand-navy text-white hover:bg-teal-900 px-4 py-2.5 rounded-md disabled:opacity-60'
@@ -81,10 +82,12 @@ export function FollowQuestion({ id, initial }: { id: string; initial: boolean }
   </div>
 }
 
-export function Composer({ parent, area, subject, signedIn, back }: {
-  parent?: string; area: Area; subject?: string; signedIn: boolean; back: string
+export function Composer({ parent, area, subject, signedIn, back, canReview }: {
+  parent?: string; area: Area; subject?: string; signedIn: boolean; back: string; canReview?: boolean
 }) {
   const [open, setOpen] = useState(!!parent)
+  const [choice, setChoice] = useState('')
+  const review = canReview && isOutcome(choice) ? choice : undefined
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
   const router = useRouter()
@@ -99,27 +102,38 @@ export function Composer({ parent, area, subject, signedIn, back }: {
     setBusy(true)
     setError('')
     try {
-      const response = await participate(parent ? { type: 'answer', body, parent } : {
+      const response = await participate(parent ? { type: 'answer', body, parent, ...(review && { outcome: review }) } : {
         type: 'question', body, title: String(fd.get('title')), area: fd.get('area') as Area, subject: subject ?? null,
       })
       if (response.error) return setError(response.error)
       form.reset()
-      if (parent) router.refresh()
+      setChoice('')
+      if (review && response.id) router.push(back + '&answer=' + response.id + '#entry-' + response.id)
+      else if (parent) router.refresh()
       else { setOpen(false); router.push('/forum?thread=' + response.id) }
     } catch { setError(retry) } finally { setBusy(false) }
   }}>
     <h2 className="font-serif text-2xl">{parent ? 'Your answer' : label}</h2>
+    {canReview && <label className="block text-sm">Type of contribution
+      <select className={field + ' mt-1'} value={choice} disabled={busy} onChange={e => setChoice(e.target.value)}>
+        <option value="">Discussion only</option>
+        {Object.entries(outcomes).map(([key, title]) => <option key={key} value={key}>Review · {title}</option>)}
+      </select>
+    </label>}
+    {review && <p className="text-sm text-muted-foreground">{review === 'blocked'
+      ? 'Which step failed? Include the inputs, error and what would let you finish.'
+      : 'Give the code or data version, dates, expected and observed values, and the tolerance you used.'}</p>}
     {!parent && <>
       <select aria-label="Forum category" className={field} name="area" defaultValue={area}>
         {areaKeys.map(k => <option key={k} value={k}>{areas[k].label}</option>)}
       </select>
       <input name="title" className={field} required minLength={8} maxLength={160} aria-label="Question title" placeholder="What would you like to know?" />
     </>}
-    <textarea name="body" className={field} required rows={4} maxLength={4000} aria-label={parent ? 'Your answer' : 'Question details'}
-      placeholder={parent ? 'Explain your reasoning. Link to the paper, data or code when you can.' : 'Share context, what you tried and where you got stuck.'} />
+    <textarea name="body" className={field} required rows={4} minLength={review ? 30 : 1} maxLength={4000} aria-label={review ? 'Review evidence' : parent ? 'Your answer' : 'Question details'}
+      placeholder={review ? 'Describe your check in at least 30 characters.' : parent ? 'Explain your reasoning. Link to the paper, data or code when you can.' : 'Share context, what you tried and where you got stuck.'} />
     <p className="text-xs text-muted-foreground">{!parent && 'You’ll receive replies in your inbox. '}Public post · Use plain text and full https links. Leave out private data and credentials.</p>
     {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
-    <button type="submit" disabled={busy} className={primary}>{busy ? 'Posting…' : parent ? 'Post answer' : 'Post question'}</button>
+    <button type="submit" disabled={busy} className={primary}>{busy ? 'Posting…' : review ? 'Post review' : parent ? 'Post answer' : 'Post question'}</button>
     {!parent && <button className="ml-4 text-sm" type="button" disabled={busy} onClick={() => setOpen(false)}>Cancel</button>}
   </form>
 }

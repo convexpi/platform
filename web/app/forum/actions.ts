@@ -4,6 +4,7 @@ import { createClient } from '@/lib/supabase/server'
 import { isAdmin, tryCreateAdminClient } from '@/lib/supabase/admin'
 import { isArea, isId, type Command, type Vote } from '@/lib/forum'
 import { resolveResearch } from '@/lib/forum-research'
+import { isOutcome } from '@/lib/replication-review'
 import { RateLimiter } from '@/lib/rate-limit'
 
 const limiter = new RateLimiter({ maxRequests: 60 })
@@ -53,8 +54,14 @@ export async function participate(cmd: Command): Promise<Result> {
     const row: Record<string, string> = { kind: cmd.type, author_id: uid, body }
     if (cmd.type === 'answer') {
       if (!isId(cmd.parent)) return invalid
-      const { data } = await db.from('forum_entries').select('area').eq('id', cmd.parent).eq('kind', 'question').maybeSingle()
+      const { data } = await db.from('forum_entries').select('area,author_id,replication_task').eq('id', cmd.parent).eq('kind', 'question').maybeSingle()
       if (!data) return missing
+      if (cmd.outcome !== undefined) {
+        if (!data.replication_task || !isOutcome(cmd.outcome)) return invalid
+        if (data.author_id === uid) return { error: 'Another member needs to review your result.' }
+        if (body.length < 30) return { error: 'Include your steps and evidence in at least 30 characters.' }
+        row.review_outcome = cmd.outcome
+      }
       row.parent_id = cmd.parent
       row.area = data.area
     } else {
@@ -71,6 +78,8 @@ export async function participate(cmd: Command): Promise<Result> {
       }
     }
     const { data, error } = await db.from('forum_entries').insert(row).select('id').single()
+    if (error?.code === '23505' && row.review_outcome)
+      return { error: 'You already reviewed this result. Refresh to see your review.' }
     if (error?.message.includes('forum_rate_limit')) return { error: 'Please wait a minute before posting again.' }
     return error ? unavailable : { id: data.id }
   }

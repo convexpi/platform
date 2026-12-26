@@ -296,6 +296,7 @@ export function Desk({ userId, preferences, community, challengePath, visit, tod
             </Link>)}
           </div> : <p className="my-3 text-sm text-muted-foreground">Ask about a result, share a notebook or help someone get started.</p>}
           <div className="flex gap-4 flex-wrap mt-2">
+            <Link href="/teams/reviews" className={action}>Review a result →</Link>
             <Link href="/community/activity" className={action}>My activity feed →</Link>
             <Link href="/forum" className={action}>Forum →</Link>
             <Link href="/forum?view=following" className={action}>Following →</Link>

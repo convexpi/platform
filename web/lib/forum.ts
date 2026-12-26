@@ -1,3 +1,6 @@
+import type { Outcome } from './replication-review'
+import type { Task } from './replication-teams'
+
 export const areas = {
   start: { label: 'Getting started', prompt: 'New to finance or coding? Ask about your first experiment.' },
   research: { label: 'Papers & replications', prompt: 'Compare results, check assumptions and share a replication.' },
@@ -18,13 +21,13 @@ export type Entry = {
   id: string; kind: 'question' | 'answer' | 'chat'; title: string | null; body: string
   author_id: string; username: string | null; area: Area; created_at: string
   subject: string | null; parent_id: string | null; accepted_id: string | null
-  score: number; answers: number
+  score: number; answers: number; replication_task?: Task | null; review_outcome?: Outcome | null
 }
 export type Research = { path: string; title: string; kind: string }
 export type Command =
   | { type: 'vote'; target: string; value: number }
   | { type: 'question'; area: Area; title: string; body: string; subject: string | null }
-  | { type: 'answer'; parent: string; body: string }
+  | { type: 'answer'; parent: string; body: string; outcome?: Outcome }
   | { type: 'chat'; area: Area; body: string }
   | { type: 'follow' | 'unfollow' | 'accept' | 'unaccept' | 'remove' | 'report' | 'dismiss'; id: string }
 

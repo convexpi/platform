@@ -6,6 +6,8 @@ import { discussion, forumReturn } from '@/lib/forum'
 import { paperFor, studyNames } from '@/lib/replication-citations'
 import { weeklyChallenge } from '@/lib/community-challenge'
 import { teamLink, tasks, type Task } from '@/lib/replication-teams'
+import { BaselineCheck } from '@/components/forum/baseline'
+import { ReviewSummary } from '@/components/forum/review-counts'
 import { TeamControls } from './controls'
 
 export const metadata = { title: 'Replication teams — ConvexPi' }
@@ -21,8 +23,8 @@ export default async function Teams({ searchParams }: { searchParams: Promise<{ 
   const db = tryCreateAdminClient()
   const [members, reports, mine] = db ? await Promise.all([
     db.from('replication_members').select('user_id,task').eq('subject', subject).order('joined_at'),
-    db.from('forum_entries').select('id,title,author_id,replication_task').eq('subject', subject)
-      .not('replication_task', 'is', null).order('created_at',{ ascending:false }),
+    db.from('replication_reviews').select('id,title,author_id,replication_task,matched,different,blocked').eq('subject', subject)
+      .order('created_at',{ ascending:false }),
     user ? db.from('replication_members').select('subject,task').eq('user_id',user.id) : null,
   ]) : []
   const roster = members?.data ?? []
@@ -52,6 +54,7 @@ export default async function Teams({ searchParams }: { searchParams: Promise<{ 
       <div className="flex flex-wrap gap-x-6 gap-y-2 mt-5 text-sm font-medium">
         <Link href={subject}>Read the study →</Link><a href={'/research/notebooks/'+study+'.ipynb'} download>Download notebook ↓</a>
         <Link href={discussion(subject)}>Study discussion →</Link>
+        <Link href="/teams/reviews">Review queue →</Link>
       </div>
     </header>
     {(!members || members.error || reports?.error || mine?.error) ? <p role="alert" className="mt-5">Team activity couldn’t load. Please try again.</p> :
@@ -67,6 +70,7 @@ export default async function Teams({ searchParams }: { searchParams: Promise<{ 
               <span className="text-teal-800 text-xs font-semibold shrink-0">{findings.length ? findings.length+' posted' : team.length ? 'In progress' : 'Open'}</span>
             </div>
             <p className="text-sm leading-relaxed my-2 text-muted-foreground">{prompts[task]}</p>
+            {task==='baseline' && <div className="my-3"><BaselineCheck study={study}/></div>}
             <div className="flex flex-wrap gap-3">{team.slice(0,8).map(m=><span key={m.user_id}>{author(m.user_id)}</span>)}{team.length>8 && '+'+(team.length-8)}</div>
           </article>
         })}</div>
@@ -75,6 +79,7 @@ export default async function Teams({ searchParams }: { searchParams: Promise<{ 
         {results.slice(0,12).map(r=><div key={r.id} className="py-3 border-b text-sm break-words">
           <Link className="font-medium hover:underline" href={'/forum?thread='+r.id}>{r.title} →</Link>
           <div className="text-muted-foreground mt-1">{author(r.author_id)} · {tasks[r.replication_task as Task]}</div>
+          <div className="mt-1"><ReviewSummary counts={r}/></div>
         </div>)}
         <Link href={discussion(subject)} className={link + ' block mt-4'}>All posts and replies →</Link>
       </section>
