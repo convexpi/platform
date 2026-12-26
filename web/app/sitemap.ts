@@ -44,6 +44,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ['/research/earnings-clock', 0.8, 'monthly'],
     ['/research/false-discoveries', 0.8, 'monthly'],
     ['/research/timing', 0.8, 'monthly'],
+    ['/research/publication', 0.8, 'monthly'],
     ['/research/compare', 0.8, 'monthly'],
     ['/surveys', 0.8, 'weekly'],
     ['/papers', 0.7, 'weekly'],

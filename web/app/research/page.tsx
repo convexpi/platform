@@ -101,6 +101,7 @@ export default async function ResearchPage({ searchParams }: {
           inspect trading costs and check the calculation in Python.
         </p>
         <nav aria-label="Research sections" className="flex gap-x-5 gap-y-2 flex-wrap mt-4 text-sm font-medium">
+          <Link href="/research/publication">Before and after publication →</Link>
           <Link href="/research/compare">Compare strategies →</Link>
           <Link href="/research/timing">Timing exercise →</Link>
           <a href="#attempts">Repeated attempts ↓</a>

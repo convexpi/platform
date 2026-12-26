@@ -11,8 +11,9 @@ export const metadata: Metadata = {
 export default async function ComparePage({ searchParams }: { searchParams: Promise<Query> }) {
   const initial = selection(await searchParams)
   return <article className="mx-auto px-4 max-w-5xl py-10">
-    <nav className="flex gap-5 text-sm text-muted-foreground mb-7">
+    <nav className="flex flex-wrap gap-5 text-sm text-muted-foreground mb-7">
       <Link href="/research" className="hover:underline">← Research library</Link>
+      <Link href="/research/publication" className="hover:underline">Before and after publication</Link>
       <Link href="/replications" className="hover:underline">All replications</Link>
     </nav>
     <header className="mb-6">

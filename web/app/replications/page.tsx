@@ -185,6 +185,9 @@ export default async function ReplicationsPage() {
       </div>
 
       <p className="mb-6 text-sm">
+        <Link className="block text-teal-800 underline underline-offset-4 mb-3" href="/research/publication">
+          Compare equal windows before and after publication →
+        </Link>
         How much does rounding matter?{' '}
         <Link href="/research/false-discoveries" className="text-teal-800 underline underline-offset-4">
           Check all nine rows of Chen’s false discovery table →

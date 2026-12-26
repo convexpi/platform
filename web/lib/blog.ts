@@ -62,6 +62,7 @@ export const articles: Article[] = [
     ],
     links: [
       { href: '/replications/fama_french_hml', label: 'Inspect the full value study and download its notebook' },
+      { href: '/research/publication?years=10#fama_french_hml', label: 'Compare the ten years on either side of the 1993 paper' },
       { href: '/research/compare?a=fama_french_hml&b=basu_earnings_yield&start=2010&end=2025', label: 'Compare book value and earnings yield over the same 16 years' },
     ],
   },

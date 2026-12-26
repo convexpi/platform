@@ -59,6 +59,7 @@ export default async function ReplicationStudy({ params }: Props) {
           <Download size={16} aria-hidden /> Download notebook
         </a>
         {peer && <Link className={link} href={compareLink(name)}>Compare with {notes[peer].label} →</Link>}
+        {peer && <Link className={link} href={'/research/publication?years=10#' + name}>Compare equal windows around publication →</Link>}
         <a className={link} href="#sources">Sources and code</a>
       </div>
     </header>
