@@ -34,7 +34,8 @@ export default async function Reviews({ searchParams }: { searchParams: Promise<
         {!rows?.data ? <p role="alert">Couldn’t load the results. Try again shortly.</p> :
           !rows.data.length ? <div className="border rounded-xl bg-card p-6">
             <h2 className="font-serif text-2xl">{view==='pending' ? 'No results waiting for a first review' : 'No results in this view'}</h2>
-            <p className="my-3 text-sm">Try this week’s notebook and give someone a result to check.</p>
+            <p className="my-3 text-sm">Give someone a result to check. Compare two years in your browser or run the study notebook.</p>
+            <Link className={link + ' block mb-2'} href="/challenge">Try this week’s challenge →</Link>
             <Link href={teamLink(challenge.path)} className={link}>{challenge.question} →</Link>
           </div> : rows.data.slice(0,15).map(row => {
             const paper = paperFor(row.subject.slice('/replications/'.length))

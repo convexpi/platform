@@ -8,17 +8,21 @@ import { weeklyChallenge } from '@/lib/community-challenge'
 import { teamLink, tasks, type Task } from '@/lib/replication-teams'
 import { BaselineCheck } from '@/components/forum/baseline'
 import { ReviewSummary } from '@/components/forum/review-counts'
+import { windowChallenge } from '@/lib/window-challenge'
 import { TeamControls } from './controls'
 
 export const metadata = { title: 'Replication teams — ConvexPi' }
 const link = 'text-sm font-medium text-teal-800 hover:underline'
 const card = 'border bg-card rounded-xl p-5 min-w-0'
-export default async function Teams({ searchParams }: { searchParams: Promise<{ study?: string }> }) {
+export default async function Teams({ searchParams }: { searchParams: Promise<{ study?: string; check?: string }> }) {
   const week = weeklyChallenge(new Date())
-  const study = (await searchParams).study ?? week.id
+  const params = await searchParams
+  const study = params.study ?? week.id
   const paper = typeof study === 'string' && paperFor(study)
   if (!paper) notFound()
   const subject = '/replications/' + study
+  const draft = params.check === 'years' ? windowChallenge(study)?.evidence : undefined
+  const destination = teamLink(subject) + (draft ? '&check=years' : '')
   const { data: { user } } = await (await createClient()).auth.getUser()
   const db = tryCreateAdminClient()
   const [members, reports, mine] = db ? await Promise.all([
@@ -52,6 +56,7 @@ export default async function Teams({ searchParams }: { searchParams: Promise<{ 
       <p className="text-xs tracking-widest uppercase text-[#edd097]">{study===week.id ? 'This week · ' : ''}{paper.authors}</p>
       <h1 className="font-serif text-4xl sm:text-5xl mt-3 max-w-3xl">{paper.question}</h1>
       <div className="flex flex-wrap gap-x-6 gap-y-2 mt-5 text-sm font-medium">
+        <Link href={'/challenge?study='+study}>Try the browser challenge →</Link>
         <Link href={subject}>Read the study →</Link><a href={'/research/notebooks/'+study+'.ipynb'} download>Download notebook ↓</a>
         <Link href={discussion(subject)}>Study discussion →</Link>
         <Link href="/teams/reviews">Review queue →</Link>
@@ -83,10 +88,18 @@ export default async function Teams({ searchParams }: { searchParams: Promise<{ 
         </div>)}
         <Link href={discussion(subject)} className={link + ' block mt-4'}>All posts and replies →</Link>
       </section>
-      <aside className={card}>
+      <aside className={card + (draft ? ' max-lg:order-first' : '')}>
         <h2 className="font-serif text-2xl">{roster.length} {roster.length===1?'member':'members'} · {new Set(results.map(r=>r.replication_task)).size}/3 checks posted</h2>
-        {user ? <TeamControls key={study+(current ?? '')} study={study} current={current}/> :
-          <Link href={forumReturn(teamLink(subject))} className={link + ' block mt-4'}>Sign in to join this team →</Link>}
+        {draft && <div className="mt-4 space-y-2 text-sm">
+          <h3 className="font-semibold text-teal-800">Your window comparison</h3>
+          <p>{current ? 'The evidence is ready to edit. Add a finding in your own words.' :
+            'Join to prepare a finding. The numbers will be filled in for you.'} Nothing is posted automatically.</p>
+          {!current && <details><summary className="cursor-pointer">Preview evidence</summary>
+            <pre className="mt-2 text-xs bg-secondary whitespace-pre-wrap break-words p-3 rounded">{draft}</pre></details>}
+          <Link className={link} href={teamLink(subject)}>Start without these numbers →</Link>
+        </div>}
+        {user ? <TeamControls key={study+(current ?? '')+!!draft} study={study} current={current} draft={draft}/> :
+          <Link href={forumReturn(destination)} className={link + ' block mt-4'}>Sign in to join this team →</Link>}
         <div className="mt-5 pt-4 border-t grid gap-3">
           {mine?.data?.filter(row=>row.subject!==subject).map(row=><Link className={link} key={row.subject} href={teamLink(row.subject)}>
             My team · {paperFor(row.subject.split('/').pop())?.authors} →</Link>)}

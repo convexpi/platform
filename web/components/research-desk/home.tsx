@@ -70,6 +70,7 @@ function topic(tag: string) {
 export async function ResearchHome({ userId }: { userId: string }) {
   const db = await createClient()
   const now = new Date()
+  const weekly = weeklyChallenge(now)
   const [preferences, posts, papers, follows, models, scores, history] = await Promise.all([
     readPreferences(db, userId),
     publicProjects(db).lte('published_at', now.toISOString()).order('published_at', { ascending: false }).order('slug').limit(60),
@@ -120,5 +121,5 @@ export async function ResearchHome({ userId }: { userId: string }) {
   return <Desk key={userId} userId={userId} preferences={preferences} today={today} items={items} factors={factors}
     chart={chart} month={panel.months.at(-1)!} board={board}
     daily={{ question: notes[pick].question, label: notes[pick].label, href: '/replications/' + pick }}
-    challengePath={weeklyChallenge(now).path} partial={partial} visit={visit} community={community} />
+    weekly={{ id: weekly.id, label: notes[weekly.id].label }} partial={partial} visit={visit} community={community} />
 }

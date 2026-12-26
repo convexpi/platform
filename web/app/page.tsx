@@ -108,6 +108,8 @@ export default async function Home() {
                 </Link>
               </div>
               <p className="text-sm text-muted-foreground">
+                <Link href="/challenge" className="font-medium text-teal-800 hover:underline">Try the weekly challenge →</Link>
+                <span className="mx-2">·</span>
                 <Link href="/forum" className="font-medium text-teal-800 hover:underline">Ask the community →</Link>
                 <span className="mx-2">·</span>
                 <a href={ORG} className="font-medium text-teal-800 hover:underline">Explore the code on GitHub ↗</a>

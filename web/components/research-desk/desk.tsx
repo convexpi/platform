@@ -18,7 +18,7 @@ import { cumulative, deskDate, filterFeed, tabs, type Preferences, type FactorLi
 
 type Props = {
   userId: string; preferences: Preferences | null; today: string; items: Story[]; factors: FactorLine[]; month: string
-  challengePath?: string; community?: DeskCommunity | null; visit?: DeskVisit | null; board: Standings | null; daily: { question: string; label: string; href: string }
+  weekly?: { id: string; label: string }; community?: DeskCommunity | null; visit?: DeskVisit | null; board: Standings | null; daily: { question: string; label: string; href: string }
   chart: { years: number; lower: number; count: number }[]; partial: boolean
 }
 
@@ -122,7 +122,7 @@ function StudyChart({ chart }: Pick<Props, 'chart'>) {
   </figure>
 }
 
-export function Desk({ userId, preferences, community, challengePath, visit, today, items, month, factors, board, daily, chart, partial }: Props) {
+export function Desk({ userId, preferences, community, weekly, visit, today, items, month, factors, board, daily, chart, partial }: Props) {
   const [tab, setTab] = useState<Tab>('Latest')
   const [query, setQuery] = useState('')
   const [editing, setEditing] = useState(false)
@@ -286,6 +286,17 @@ export function Desk({ userId, preferences, community, challengePath, visit, tod
               className="block text-sm py-3 hover:underline break-words" />)}
           </div>
         </section>}
+        {weekly && <section aria-label="Research participation" className={card}>
+          <p className={eyebrow + ' text-teal-800'}>Weekly challenge · {weekly.label}</p>
+          <h2 className="font-serif text-2xl mt-2">Which year matters more?</h2>
+          <Link href={'/challenge?study=' + weekly.id} className={action + ' block mt-2'}>Try it in your browser →</Link>
+          {community?.steps?.map(step => <Link key={step.href} href={step.href} className="block mt-4 border-t pt-3 hover:underline">
+            <span className="block text-sm font-medium">{step.title} →</span>
+            <span className="text-xs text-muted-foreground">{step.detail}</span>
+          </Link>)}
+          {community?.steps === null && <p role="status" className="text-xs mt-2">Team updates couldn’t load.</p>}
+          <Link href={'/teams?study=' + weekly.id} className={action + ' mt-3 inline-block'}>Weekly replication team →</Link>
+        </section>}
         <FactorMonitor month={month} factors={factors} />
         <section className={card}>
           <p className={eyebrow + ' text-teal-800'}>Open-source finance</p>
@@ -302,7 +313,6 @@ export function Desk({ userId, preferences, community, challengePath, visit, tod
             <Link href="/forum?view=following" className={action}>Following →</Link>
             <Link href="/forum?room=research" className={action}>Chat →</Link>
             <a href="https://github.com/convexpi" className={action}>GitHub ↗</a>
-            {challengePath && <Link className={action} href={discussion(challengePath)}>Weekly replication challenge →</Link>}
           </div>
         </section>
         <section className="px-5 py-4 border-l-2 border-brand-gold bg-secondary/60">

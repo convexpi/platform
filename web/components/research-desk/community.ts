@@ -1,9 +1,11 @@
+import { teamSteps, type TeamStep } from '@/lib/desk-teams'
 import { tryCreateAdminClient } from '@/lib/supabase/admin'
 import type { Activity } from '@/lib/replication-teams'
 import type { Notice } from '@/lib/inbox'
 import type { Vote, Entry } from '@/lib/forum'
 
 export type DeskCommunity = {
+  steps: TeamStep[] | null
   network: Activity[] | null
   alerts: Notice[]
   latest: Pick<Entry, 'id' | 'title' | 'answers'>[]
@@ -13,7 +15,7 @@ export type DeskCommunity = {
 export async function deskCommunity(userId: string, paths: string[]): Promise<DeskCommunity | null> {
   const db = tryCreateAdminClient()
   if (!db) return null
-  const [questions, scores, votes, alerts, network] = await Promise.all([
+  const [questions, scores, votes, alerts, network, teams, results, pending] = await Promise.all([
     db.from('forum_listing').select('id,title,answers').eq('kind', 'question')
       .order('created_at', { ascending: false }).limit(3),
     db.from('forum_scores').select('target,score').in('target', paths),
@@ -21,11 +23,19 @@ export async function deskCommunity(userId: string, paths: string[]): Promise<De
     db.from('forum_alerts').select('id,type,payload,read,created_at').eq('user_id', userId)
       .eq('read', false).order('created_at', { ascending: false }).limit(3),
     db.rpc('network_activity', { viewer: userId }).limit(4),
+    db.from('replication_members').select('subject,task').eq('user_id',userId)
+      .order('joined_at',{ascending:false}).limit(2),
+    db.from('replication_reviews').select('id,subject,replication_task,reviews,different,blocked')
+      .eq('author_id',userId).order('created_at',{ascending:false}),
+    db.from('replication_reviews').select('id,subject').eq('reviews',0).neq('author_id',userId)
+      .order('created_at').limit(1).maybeSingle(),
   ])
   if (questions.error || scores.error || votes.error) return null
   const totals = new Map(scores.data.map(r => [r.target, r.score]))
   const mine = new Map(votes.data.map(r => [r.target, r.value]))
-  return { network: network.data, alerts: alerts.data ?? [], latest: questions.data, scores: Object.fromEntries(paths.map(path => [
+  const steps = teams.error || results.error || pending.error ? null
+    : teamSteps(teams.data, results.data, pending.data ?? undefined)
+  return { steps, network: network.data, alerts: alerts.data ?? [], latest: questions.data, scores: Object.fromEntries(paths.map(path => [
     path, { score: totals.get(path) ?? 0, mine: mine.get(path) ?? 0 },
   ])) }
 }

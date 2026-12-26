@@ -116,6 +116,7 @@ export function Nav() {
       label: 'Community',
       items: [
         ...(user ? [{ href: '/community/activity', label: 'My activity feed' }] : []),
+        { href: '/challenge', label: 'Weekly challenge' },
         { href: '/teams', label: 'Replication teams' },
         { href: '/forum', label: 'Research forum' },
         { href: '/forum?view=research', label: 'Top research' },

@@ -10,7 +10,8 @@ export function CommunityChallenge({ selected }: { selected?: string }) {
     <p className="text-[11px] font-semibold uppercase tracking-widest text-teal-800">Weekly replication challenge</p>
     <p className="mt-1 text-xs text-muted-foreground">Week of {deskDate(item.weekOf)}</p>
     <h2 className="font-serif text-2xl leading-tight my-3">{item.question}</h2>
-    <p className="text-sm text-muted-foreground leading-relaxed">Start with the study. Which result would you try to reproduce first?</p>
+    <p className="text-sm text-muted-foreground leading-relaxed">Which year matters more? Make a prediction and check it against the saved returns.</p>
+    <Link className="block mt-3 text-sm text-teal-800 font-semibold hover:underline" href={'/challenge?study='+item.id}>Try it in your browser →</Link>
     <details open={active} className="mt-3 text-sm">
       <summary className="cursor-pointer font-medium">Try a robustness check</summary>
       <p className="my-2 text-muted-foreground leading-relaxed">{item.test}</p>
