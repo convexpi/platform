@@ -1,3 +1,4 @@
+import { ResearchActions } from '@/components/forum/interactions'
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { firstYear, lastMonth, stamp, type Query } from '@/lib/compare-returns'
@@ -23,6 +24,7 @@ export default async function PublicationPage({ searchParams }: { searchParams: 
       <p className="mt-4 text-lg leading-relaxed">A strategy can weaken and still earn a positive average return.
         Compare equal stretches of time on either side of each paper, leaving out the year it appeared.</p>
     </header>
+    <ResearchActions path="/research/publication" />
     <PublicationExplorer key={JSON.stringify(initial)} initial={initial} />
     <section className="mt-9 max-w-3xl space-y-4 text-sm leading-6">
       <h2 className="font-serif text-3xl">What changes when you look further back?</h2>

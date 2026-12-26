@@ -1,3 +1,4 @@
+import { ResearchActions } from '@/components/forum/interactions'
 import { notFound } from 'next/navigation'
 import Link from 'next/link'
 import type { Metadata } from 'next'
@@ -204,6 +205,7 @@ export default async function PaperPage({ params }: Props) {
           )}
         </div>
       </header>
+    <ResearchActions path={'/papers/' + id} />
 
       {/* Wiki action bar — community editing via GitHub */}
       {wiki && (

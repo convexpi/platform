@@ -1,3 +1,4 @@
+import { ResearchActions } from '@/components/forum/interactions'
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { source, sheet, sha256 } from '@/public/research/chen-table1.json'
@@ -25,6 +26,7 @@ export default function FalseDiscoveries() {
         the numbers you can see in the paper, then check the spreadsheet behind it.
       </p>
     </header>
+    <ResearchActions path="/research/false-discoveries" />
     <Bounds />
     <section className="mt-9 border-t pt-7 space-y-4 leading-7">
       <h2 className="font-serif text-3xl">Where the denominator comes from</h2>

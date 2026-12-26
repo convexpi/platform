@@ -1,39 +1,12 @@
 import { redirect } from 'next/navigation'
-import Link from 'next/link'
+import { formatNotification, type Notice as Notification } from '@/lib/inbox'
+import { loadInbox } from '@/lib/inbox-server'
+import { MarkAllRead, NoticeLink } from '@/components/inbox-controls'
 import { createClient } from '@/lib/supabase/server'
 import type { Metadata } from 'next'
 
 export const dynamic = 'force-dynamic'
 export const metadata: Metadata = { title: 'Notifications — ConvexPi' }
-
-type Notification = {
-  id: string
-  type: string
-  payload: Record<string, string | number | null>
-  read: boolean
-  created_at: string
-}
-
-function formatNotification(n: Notification): { text: string; href: string } {
-  switch (n.type) {
-    case 'new_follower':
-      return {
-        text: `@${n.payload.follower_username ?? 'Someone'} started following you`,
-        href: `/profile/${n.payload.follower_username ?? ''}`,
-      }
-    case 'submission_graded': {
-      const sharpe = typeof n.payload.oos_sharpe === 'number'
-        ? ` — OOS Sharpe ${n.payload.oos_sharpe > 0 ? '+' : ''}${(n.payload.oos_sharpe as number).toFixed(3)}`
-        : ''
-      return {
-        text: `"${n.payload.strategy_name}" was graded${sharpe}`,
-        href: '/dashboard',
-      }
-    }
-    default:
-      return { text: 'New notification', href: '/dashboard' }
-  }
-}
 
 function timeAgo(iso: string) {
   const diff = Date.now() - new Date(iso).getTime()
@@ -50,26 +23,9 @@ function timeAgo(iso: string) {
 export default async function NotificationsPage() {
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
-  if (!user) redirect('/login')
+  if (!user) redirect('/login?next=/notifications')
 
-  // Fetch all notifications (no limit)
-  const { data } = await supabase
-    .from('notifications')
-    .select('*')
-    .eq('user_id', user.id)
-    .order('created_at', { ascending: false })
-
-  const notifications = (data ?? []) as Notification[]
-  const unread = notifications.filter(n => !n.read).length
-
-  // Mark all as read (fire-and-forget — do on server load)
-  if (unread > 0) {
-    await supabase
-      .from('notifications')
-      .update({ read: true })
-      .eq('user_id', user.id)
-      .eq('read', false)
-  }
+  const { notifications, unread, partial } = await loadInbox(supabase, user.id, 1000)
 
   // Group by date
   const groups: { label: string; items: Notification[] }[] = []
@@ -101,13 +57,14 @@ export default async function NotificationsPage() {
             <p className="text-sm text-muted-foreground mt-1">{unread} unread</p>
           )}
         </div>
+        {unread > 0 && <MarkAllRead />}
       </div>
-
-      {notifications.length === 0 ? (
+      {partial && <p role="status">Some notifications couldn’t load. Refresh to try again.</p>}
+      {notifications.length === 0 && !partial ? (
         <div className="rounded-xl border border-dashed border-border p-12 text-center">
           <p className="text-sm font-medium text-foreground mb-1">All caught up</p>
           <p className="text-xs text-muted-foreground">
-            You&apos;ll see notifications here when someone follows you or your strategy is graded.
+            You&apos;ll see notifications here for replies to questions you follow, accepted answers, followers and grading results.
           </p>
         </div>
       ) : (
@@ -119,19 +76,19 @@ export default async function NotificationsPage() {
               </p>
               <div className="rounded-xl border overflow-hidden">
                 {group.items.map((n, i) => {
-                  const { text, href } = formatNotification(n)
+                  const { text } = formatNotification(n)
                   return (
-                    <Link
+                    <NoticeLink
                       key={n.id}
-                      href={href}
+                      notice={n}
                       className={`flex items-start gap-4 px-4 py-3.5 hover:bg-muted/40 transition-colors ${i > 0 ? 'border-t' : ''} ${!n.read ? 'bg-primary/5' : ''}`}
                     >
                       <span className={`mt-2 w-1.5 h-1.5 rounded-full shrink-0 ${!n.read ? 'bg-primary' : 'bg-transparent'}`} />
                       <div className="flex-1 min-w-0">
-                        <p className="text-sm text-foreground leading-relaxed">{text}</p>
+                        <p className="text-sm text-foreground break-words leading-relaxed">{text}</p>
                         <p className="text-xs text-muted-foreground mt-0.5">{timeAgo(n.created_at)}</p>
                       </div>
-                    </Link>
+                    </NoticeLink>
                   )
                 })}
               </div>

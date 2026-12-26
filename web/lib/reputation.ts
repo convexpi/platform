@@ -18,6 +18,7 @@ export interface RepRow {
   n_survivor: number
   n_ghost: number
   n_podium: number
+  n_accepted?: number
 }
 
 export type BadgeTier = 'bronze' | 'silver' | 'gold' | 'special'
@@ -35,6 +36,11 @@ export function badgesFor(r: RepRow): Badge[] {
   const b: Badge[] = []
   const add = (key: string, label: string, tier: BadgeTier, desc: string) =>
     b.push({ key, label, tier, desc })
+
+  const accepted = r.n_accepted ?? 0
+  if (accepted >= 10) add('mentor', 'Mentor', 'gold', '10 answers accepted by other members')
+  else if (accepted >= 3) add('guide', 'Guide', 'silver', '3 answers accepted by other members')
+  else if (accepted) add('helper', 'Helper', 'bronze', 'An answer accepted by another member')
 
   // Replications
   if (r.n_replications >= 15) add('cartographer', 'Cartographer', 'gold', '15+ strategy replications contributed')
@@ -69,5 +75,6 @@ export const POINT_RULES: { action: string; points: string }[] = [
   { action: 'Replicate a factor that turns out dead/fading (Ghostbuster)', points: '+10' },
   { action: 'Write or improve a paper wiki', points: '+10' },
   { action: 'A strategy survives out-of-sample', points: '+15' },
+  { action: 'Another member accepts your answer (while accepted)', points: '+5' },
   { action: 'Submit a graded strategy', points: '+2' },
 ]

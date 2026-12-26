@@ -1,3 +1,4 @@
+import { ResearchActions } from '@/components/forum/interactions'
 import Link from 'next/link'
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
@@ -63,6 +64,8 @@ export default async function ReplicationStudy({ params }: Props) {
         <a className={link} href="#sources">Sources and code</a>
       </div>
     </header>
+    <Link className="text-sm font-semibold text-teal-800 hover:underline" href={'/teams?study=' + name}>Join the replication team →</Link>
+    <ResearchActions path={'/replications/' + name} />
 
     <section className="my-8 rounded-xl border bg-card overflow-hidden" aria-label="Gross Sharpe comparison">
       <div className="px-5 py-3 bg-brand-navy text-white flex flex-wrap gap-x-4 gap-y-1 justify-between text-xs">

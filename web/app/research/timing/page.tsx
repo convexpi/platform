@@ -1,3 +1,4 @@
+import { ResearchActions } from '@/components/forum/interactions'
 import Link from 'next/link'
 import type { Metadata } from 'next'
 import { HASH, PANEL } from '@/lib/timing-lab'
@@ -23,6 +24,7 @@ export default function TimingPage() {
           trading on information that arrives too late. Will they earn the same daily returns?
         </p>
       </header>
+    <ResearchActions path="/research/timing" />
       <TimingLab />
       <section className="mt-8 border-t pt-6 text-sm leading-relaxed" aria-labelledby="repeat">
         <h2 className="font-serif text-2xl mb-2" id="repeat">Reproduce it in Python</h2>

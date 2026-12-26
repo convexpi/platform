@@ -3,7 +3,7 @@
 import { useRouter } from 'next/navigation'
 import { useTransition, useState } from 'react'
 
-export function CommunitySearch({ initialQuery }: { initialQuery: string }) {
+export function CommunitySearch({ initialQuery, view }: { initialQuery: string; view: string }) {
   const router = useRouter()
   const [, startTransition] = useTransition()
   const [value, setValue] = useState(initialQuery)
@@ -12,7 +12,7 @@ export function CommunitySearch({ initialQuery }: { initialQuery: string }) {
     const v = e.target.value
     setValue(v)
     startTransition(() => {
-      const params = new URLSearchParams()
+      const params = new URLSearchParams({view})
       if (v.trim()) params.set('q', v.trim())
       router.replace(`/community${params.size ? `?${params}` : ''}`)
     })
@@ -25,7 +25,7 @@ export function CommunitySearch({ initialQuery }: { initialQuery: string }) {
         type="search"
         value={value}
         onChange={handleChange}
-        placeholder="Search by name, username, or university…"
+        aria-label="Search researchers" maxLength={100} placeholder="Search researchers or studies…"
         className="w-full pl-8 pr-3 py-2 text-sm rounded-lg border bg-background placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring"
       />
     </div>

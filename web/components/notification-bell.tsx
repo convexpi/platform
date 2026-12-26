@@ -1,178 +1,99 @@
 'use client'
 
-import { useState, useEffect, useRef, useTransition, useCallback } from 'react'
+import { useState, useEffect, useRef, useCallback } from 'react'
 import Link from 'next/link'
+import { Bell } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
+import { formatNotification, type Notice } from '@/lib/inbox'
+import { MarkAllRead, NoticeLink } from './inbox-controls'
 
-interface Notification {
-  id: string
-  type: string
-  payload: Record<string, string | number | null>
-  read: boolean
-  created_at: string
-}
-
-function formatNotification(n: Notification): { text: string; href: string } {
-  switch (n.type) {
-    case 'new_follower':
-      return {
-        text: `@${n.payload.follower_username ?? 'Someone'} started following you`,
-        href: `/profile/${n.payload.follower_username ?? ''}`,
-      }
-    case 'submission_graded': {
-      const sharpe = typeof n.payload.oos_sharpe === 'number'
-        ? ` — OOS Sharpe ${n.payload.oos_sharpe > 0 ? '+' : ''}${n.payload.oos_sharpe.toFixed(3)}`
-        : ''
-      return {
-        text: `"${n.payload.strategy_name}" graded${sharpe}`,
-        href: '/dashboard',
-      }
-    }
-    default:
-      return { text: 'New notification', href: '/dashboard' }
-  }
-}
-
-function timeAgo(iso: string) {
-  const diff = Date.now() - new Date(iso).getTime()
-  const m = Math.floor(diff / 60_000)
-  if (m < 1) return 'just now'
-  if (m < 60) return `${m}m ago`
-  const h = Math.floor(m / 60)
-  if (h < 24) return `${h}h ago`
-  return `${Math.floor(h / 24)}d ago`
-}
-
-export function NotificationBell() {
+export function NotificationBell({ userId }: { userId: string }) {
   const [open, setOpen] = useState(false)
-  const [notifications, setNotifications] = useState<Notification[]>([])
+  const [items, setItems] = useState<Notice[]>([])
   const [unread, setUnread] = useState(0)
-  const [, startTransition] = useTransition()
+  const [failed, setFailed] = useState(false)
   const ref = useRef<HTMLDivElement>(null)
-  const [supabase] = useState(createClient)
-
-  const fetchNotifications = useCallback(async () => {
-    const res = await fetch('/api/notifications')
-    if (!res.ok) return
-    const data = await res.json()
-    setNotifications(data.notifications ?? [])
-    setUnread(data.unread ?? 0)
+  const version = useRef(0)
+  const refresh = useCallback(async () => {
+    const request = ++version.current
+    try {
+      const response = await fetch('/api/notifications', { cache: 'no-store' })
+      if (!response.ok) throw new Error()
+      const data = await response.json()
+      if (version.current !== request) return
+      setItems(data.notifications ?? [])
+      setUnread(data.unread ?? 0)
+      setFailed(!!data.partial)
+    } catch { if (version.current === request) setFailed(true) }
   }, [])
 
   useEffect(() => {
-    const initialFetch = window.setTimeout(() => { void fetchNotifications() }, 0)
-    let notificationChannel: ReturnType<typeof supabase.channel> | null = null
-
-    // Realtime: listen for new notifications
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((_, session) => {
-      if (!session?.user) return
-      if (notificationChannel) void supabase.removeChannel(notificationChannel)
-      notificationChannel = supabase
-        .channel('notifications')
-        .on('postgres_changes', {
-          event: 'INSERT',
-          schema: 'public',
-          table: 'notifications',
-          filter: `user_id=eq.${session.user.id}`,
-        }, () => fetchNotifications())
-        .subscribe()
-    })
+    const db = createClient()
+    const channel = db.channel('inbox-' + userId)
+    for (const table of ['notifications', 'forum_alerts']) {
+      channel.on('postgres_changes', {
+        event: '*', schema: 'public', table, filter: 'user_id=eq.' + userId,
+      }, () => void refresh())
+    }
+    channel.subscribe()
+    function check() { if (!document.hidden) void refresh() }
+    const start = window.setTimeout(check, 0)
+    const fallback = window.setInterval(check, 60_000)
+    window.addEventListener('inbox-changed', check)
+    document.addEventListener('visibilitychange', check)
     return () => {
-      window.clearTimeout(initialFetch)
-      subscription.unsubscribe()
-      if (notificationChannel) void supabase.removeChannel(notificationChannel)
+      window.clearTimeout(start)
+      window.clearInterval(fallback)
+      window.removeEventListener('inbox-changed', check)
+      document.removeEventListener('visibilitychange', check)
+      void db.removeChannel(channel)
     }
-  }, [fetchNotifications, supabase])
+  }, [refresh, userId])
 
-  // Close on outside click
   useEffect(() => {
-    function handler(e: MouseEvent) {
-      if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false)
+    function outside(e: MouseEvent) {
+      if (!ref.current?.contains(e.target as Node)) setOpen(false)
     }
-    document.addEventListener('mousedown', handler)
-    return () => document.removeEventListener('mousedown', handler)
+    function escape(e: KeyboardEvent) { if (e.key === 'Escape') setOpen(false) }
+    document.addEventListener('mousedown', outside)
+    document.addEventListener('keydown', escape)
+    return () => {
+      document.removeEventListener('mousedown', outside)
+      document.removeEventListener('keydown', escape)
+    }
   }, [])
 
-  function handleOpen() {
-    setOpen(o => !o)
-    if (!open && unread > 0) {
-      startTransition(async () => {
-        await fetch('/api/notifications', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' })
-        setUnread(0)
-        setNotifications(prev => prev.map(n => ({ ...n, read: true })))
-      })
-    }
-  }
-
-  return (
-    <div ref={ref} className="relative">
-      <button
-        onClick={handleOpen}
-        className="relative flex items-center justify-center w-8 h-8 rounded-md text-muted-foreground hover:text-foreground hover:bg-accent transition-colors"
-        aria-label="Notifications"
-      >
-        <BellIcon />
-        {unread > 0 && (
-          <span className="absolute top-0.5 right-0.5 w-4 h-4 text-[10px] font-bold rounded-full bg-primary text-primary-foreground flex items-center justify-center leading-none">
-            {unread > 9 ? '9+' : unread}
+  return <div ref={ref} className="relative ml-auto">
+    <button type="button" aria-label="Notifications" aria-expanded={open} onClick={() => {
+      if (!open) void refresh()
+      setOpen(!open)
+    }} className="relative flex items-center justify-center w-8 h-8 rounded-md text-muted-foreground hover:bg-accent">
+      <Bell size={17} />
+      {unread > 0 && <span className="absolute top-0 right-0 min-w-4 rounded-full bg-teal-800 text-white text-[10px] font-medium px-1">
+        {unread > 9 ? '9+' : unread}</span>}
+    </button>
+    {open && <section aria-label="Recent notifications"
+      className="absolute -right-10 md:right-0 top-full mt-2 w-[min(22rem,calc(100vw-2rem))] rounded-xl border bg-background shadow-lg z-50 overflow-hidden">
+      <div className="px-4 py-3 border-b flex items-center justify-between gap-2">
+        <Link href="/notifications" prefetch={false} onClick={() => setOpen(false)} className="text-sm font-semibold hover:underline">
+          Inbox {unread > 0 && '(' + unread + ')'}</Link>
+        {unread > 0 && <MarkAllRead />}
+      </div>
+      {failed && <p role="status" className="p-3 text-xs">Some notifications couldn’t load.</p>}
+      <div className="max-h-[55vh] overflow-y-auto">
+        {!items.length && !failed && <p className="p-6 text-sm text-muted-foreground">No notifications yet.</p>}
+        {items.map(n => <NoticeLink key={n.id} notice={n} onOpen={() => setOpen(false)}
+          className={'flex gap-2 text-sm px-4 py-3 border-b hover:bg-secondary ' + (!n.read ? 'bg-teal-50/50' : '')}>
+          <span className={'shrink-0 rounded-full h-2 w-2 mt-1.5 ' + (n.read ? '' : 'bg-teal-800')} />
+          <span className="break-words min-w-0">{formatNotification(n).text}
+            <time className="block mt-1 text-xs text-muted-foreground" dateTime={n.created_at}>
+              {new Date(n.created_at).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })}
+            </time>
           </span>
-        )}
-      </button>
-
-      {open && (
-        <div className="absolute right-0 top-full mt-1 w-80 rounded-xl border bg-background shadow-lg z-50 overflow-hidden">
-          <div className="px-4 py-3 border-b flex items-center justify-between">
-            <Link href="/notifications" onClick={() => setOpen(false)} className="text-sm font-semibold hover:text-primary transition-colors">
-              Notifications
-            </Link>
-            {notifications.length > 0 && (
-              <button
-                onClick={() => {
-                  fetch('/api/notifications', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' })
-                  setUnread(0)
-                  setNotifications(prev => prev.map(n => ({ ...n, read: true })))
-                }}
-                className="text-xs text-muted-foreground hover:text-foreground transition-colors"
-              >
-                Mark all read
-              </button>
-            )}
-          </div>
-
-          <div className="max-h-80 overflow-y-auto">
-            {notifications.length === 0 ? (
-              <p className="px-4 py-8 text-sm text-muted-foreground text-center">No notifications yet.</p>
-            ) : (
-              notifications.map(n => {
-                const { text, href } = formatNotification(n)
-                return (
-                  <Link
-                    key={n.id}
-                    href={href}
-                    onClick={() => setOpen(false)}
-                    className={`flex items-start gap-3 px-4 py-3 border-b last:border-b-0 hover:bg-muted/40 transition-colors ${!n.read ? 'bg-primary/5' : ''}`}
-                  >
-                    <span className={`mt-1.5 w-1.5 h-1.5 rounded-full shrink-0 ${!n.read ? 'bg-primary' : 'bg-transparent'}`} />
-                    <div className="flex-1 min-w-0">
-                      <p className="text-xs text-foreground leading-relaxed">{text}</p>
-                      <p className="text-xs text-muted-foreground mt-0.5">{timeAgo(n.created_at)}</p>
-                    </div>
-                  </Link>
-                )
-              })
-            )}
-          </div>
-        </div>
-      )}
-    </div>
-  )
-}
-
-function BellIcon() {
-  return (
-    <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
-      <path d="M13.73 21a2 2 0 0 1-3.46 0" />
-    </svg>
-  )
+        </NoticeLink>)}
+      </div>
+      <Link href="/notifications" prefetch={false} onClick={() => setOpen(false)}
+        className="block text-sm font-medium text-teal-800 p-3 text-center hover:underline">View all notifications →</Link>
+    </section>}
+  </div>
 }

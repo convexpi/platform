@@ -42,7 +42,7 @@ export function Nav() {
   const [username, setUsername] = useState<string | null>(null)
   const [githubUsername, setGithubUsername] = useState<string | null>(null)
   const [mobileOpen, setMobileOpen] = useState(false)
-  const supabase = createClient()
+  const [supabase] = useState(createClient)
 
   useEffect(() => {
     supabase.auth.getUser().then(({ data }) => {
@@ -74,7 +74,7 @@ export function Nav() {
       }
     })
     return () => subscription.unsubscribe()
-  }, [])
+  }, [supabase])
 
   const isActive = (href: string) => pathname.startsWith(href)
 
@@ -115,6 +115,11 @@ export function Nav() {
     {
       label: 'Community',
       items: [
+        ...(user ? [{ href: '/community/activity', label: 'My activity feed' }] : []),
+        { href: '/teams', label: 'Replication teams' },
+        { href: '/forum', label: 'Research forum' },
+        { href: '/forum?view=research', label: 'Top research' },
+        { href: '/forum?room=start', label: 'Chat rooms' },
         { href: '/projects',     label: 'Projects' },
         { href: '/contributors', label: 'Contributors' },
         { href: '/community',     label: 'Researchers' },
@@ -176,8 +181,9 @@ export function Nav() {
           ))}
         </nav>
 
+        {user && <NotificationBell key={user.id} userId={user.id} />}
         {/* Desktop auth buttons */}
-        <div className="hidden md:flex ml-auto items-center gap-2">
+        <div className={'hidden md:flex items-center gap-2 ' + (user ? '' : 'ml-auto')}>
           <a
             href="https://github.com/convexpi/lab"
             target="_blank"
@@ -191,7 +197,6 @@ export function Nav() {
           </a>
           {user ? (
             <>
-              <NotificationBell />
               <Link href="/dashboard">
                 <Button variant="ghost" size="sm">Dashboard</Button>
               </Link>
@@ -213,6 +218,7 @@ export function Nav() {
                       @{username}
                     </div>
                   )}
+                  <DropdownMenuItem render={<Link href="/" />}>Research desk</DropdownMenuItem>
                   <DropdownMenuItem render={<Link href="/dashboard" />}>Dashboard</DropdownMenuItem>
                   {username && (
                     <DropdownMenuItem render={<Link href={`/profile/${username}`} />}>
@@ -236,7 +242,7 @@ export function Nav() {
         </div>
 
         {/* Mobile hamburger */}
-        <div className="flex md:hidden ml-auto">
+        <div className={'flex md:hidden ' + (user ? '' : 'ml-auto')}>
           <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
             <SheetTrigger
               aria-label="Open menu"
@@ -288,6 +294,9 @@ export function Nav() {
               <div className="mt-6 flex flex-col gap-2 border-t pt-6">
                 {user ? (
                   <>
+                    <Link href="/" onClick={() => setMobileOpen(false)}>
+                      <Button variant="outline" className="w-full">Research desk</Button>
+                    </Link>
                     <Link href="/dashboard" onClick={() => setMobileOpen(false)}>
                       <Button variant="outline" className="w-full">Dashboard</Button>
                     </Link>

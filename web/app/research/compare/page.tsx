@@ -1,3 +1,4 @@
+import { ResearchActions } from '@/components/forum/interactions'
 import Link from 'next/link'
 import type { Metadata } from 'next'
 import { selection, type Query } from '@/lib/compare-returns'
@@ -22,6 +23,7 @@ export default async function ComparePage({ searchParams }: { searchParams: Prom
       <p className="max-w-2xl mt-3 text-muted-foreground leading-relaxed">Choose a question or build your own pair.
         Compare returns in the same months, then change the dates to see which conclusions hold up.</p>
     </header>
+    <ResearchActions path="/research/compare" />
     <Explorer key={JSON.stringify(initial)} initial={initial} />
   </article>
 }

@@ -33,12 +33,12 @@ export async function POST(req: NextRequest) {
   if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
   const { targetId, action } = await req.json() as { targetId: string; action: 'follow' | 'unfollow' }
-  if (!targetId || !action) return NextResponse.json({ error: 'Missing fields' }, { status: 400 })
+  if (typeof targetId !== 'string' || !['follow','unfollow'].includes(action)) return NextResponse.json({ error: 'Missing fields' }, { status: 400 })
   if (targetId === user.id) return NextResponse.json({ error: 'Cannot follow yourself' }, { status: 400 })
 
   if (action === 'follow') {
     const { error } = await supabase.from('follows')
-      .upsert({ follower_id: user.id, following_id: targetId }, { onConflict: 'follower_id,following_id' })
+      .upsert({ follower_id: user.id, following_id: targetId }, { onConflict: 'follower_id,following_id', ignoreDuplicates: true })
     if (error) return NextResponse.json({ error: error.message }, { status: 500 })
   } else {
     const { error } = await supabase.from('follows')

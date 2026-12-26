@@ -57,6 +57,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     // Community
     ['/projects', 0.7, 'daily'],
     ['/community', 0.8, 'daily'],
+    ['/teams', 0.8, 'weekly'],
+    ['/forum', 0.8, 'daily'],
     ['/contributors', 0.6, 'weekly'],
     ['/about', 0.5, 'yearly'],
     // Auth

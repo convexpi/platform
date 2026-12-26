@@ -1,3 +1,4 @@
+import { ResearchActions } from '@/components/forum/interactions'
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { EarningsExperiment } from './experiment'
@@ -22,6 +23,7 @@ export default function EarningsClock() {
         teach a model how to read later ones. Their best result also includes the gap between
         reported earnings and analysts’ expectations. Follow the two changes separately.</p>
     </header>
+    <ResearchActions path="/research/earnings-clock" />
     <EarningsExperiment />
     <aside className="border-t pt-6 text-sm leading-relaxed space-y-4">
       <p>Ralph S. J. Koijen and Bradford Levy,{' '}

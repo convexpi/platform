@@ -22,7 +22,7 @@ function pageRoutes(dir = APP, base = ''): string[] {
 
 // Private / authed / intentionally-unindexed routes (kept out of the sitemap; mirror robots.ts).
 const PRIVATE = [
-  '/admin', '/dashboard', '/settings', '/notifications',
+  '/admin', '/dashboard', '/settings', '/notifications', '/community/activity',
   '/forgot-password', '/reset-password', '/profile/edit',
   '/compete/new', '/classroom/new', '/classroom/join', '/projects/new',
   '/tutor', '/seasons',

@@ -5,7 +5,7 @@ export default function robots(): MetadataRoute.Robots {
     rules: {
       userAgent: '*',
       allow: '/',
-      disallow: ['/api/', '/admin', '/dashboard', '/settings', '/notifications', '/profile/edit', '/compete/new', '/classroom/new'],
+      disallow: ['/api/', '/admin', '/dashboard', '/settings', '/notifications', '/community/activity', '/profile/edit', '/compete/new', '/classroom/new'],
     },
     sitemap: 'https://convexpi.ai/sitemap.xml',
   }

@@ -95,6 +95,7 @@ export default async function ContributorsPage() {
                       <span className="font-medium text-foreground">{d.name}</span>
                     )}
                     <span className="text-xs text-muted-foreground">
+                      {!!r.n_accepted && <span className="mr-2">{r.n_accepted} accepted {r.n_accepted === 1 ? 'answer' : 'answers'}</span>}
                       {r.n_replications > 0 && `${r.n_replications} replication${r.n_replications > 1 ? 's' : ''} · `}
                       {r.n_wiki > 0 && `${r.n_wiki} wiki${r.n_wiki > 1 ? 's' : ''} · `}
                       {r.n_submissions > 0 && `${r.n_submissions} submission${r.n_submissions > 1 ? 's' : ''}`}

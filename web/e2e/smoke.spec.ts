@@ -130,9 +130,8 @@ test.describe('authenticated user journey', () => {
     await page.getByLabel(/email/i).first().fill(TEST_EMAIL)
     await page.getByLabel(/password/i).first().fill(TEST_PASSWORD)
     await page.getByRole('button', { name: /sign in/i }).click()
-    // Should land on dashboard or homepage after successful login
-    await page.waitForURL(/dashboard|\/$/, { timeout: 10_000 })
-    await expect(page.getByText(/sign out/i).first()).toBeVisible()
+    await page.waitForURL(url => url.pathname === '/', { timeout: 10_000 })
+    await expect(page.getByRole('heading', { name: 'Research desk' })).toBeVisible()
   })
 
   test('can navigate to submission editor', async ({ page }) => {

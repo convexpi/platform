@@ -1,3 +1,4 @@
+import { ResearchActions } from '@/components/forum/interactions'
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
@@ -38,6 +39,7 @@ export default async function Post(props: Props) {
         ConvexPi · <time dateTime={issue.date}>{issue.label}</time>
       </p>
     </header>
+    <ResearchActions path={'/blog/' + post.slug} />
     {post.paper && <aside aria-label="Original paper" className="border-l-2 border-teal-700 pl-4 mt-6 text-sm leading-relaxed">
       <p className="text-muted-foreground">{post.paper.publication}</p>
       <a href={post.paper.url} className="block mt-1 font-semibold underline underline-offset-4 hover:text-teal-800">

@@ -1,5 +1,6 @@
 import { notFound } from 'next/navigation'
 import Link from 'next/link'
+import { tryCreateAdminClient } from '@/lib/supabase/admin'
 import { createClient } from '@/lib/supabase/server'
 import { CopyProfileLink } from './copy-link'
 import { FollowButton } from '@/components/follow-button'
@@ -82,8 +83,15 @@ export default async function ProfilePage({ params }: { params: Promise<{ userna
       rep.n_survivor += row.n_survivor
       rep.n_ghost += row.n_ghost
       rep.n_podium += row.n_podium
+      rep.n_accepted = (rep.n_accepted ?? 0) + (row.n_accepted ?? 0)
     }
   }
+  const community = rep?.n_accepted ? tryCreateAdminClient() : null
+  const credits = community ? await community.from('contributions').select('ref,forum_answer_id')
+    .eq('user_id', profile.id).eq('kind', 'forum_accepted').order('created_at', { ascending: false }).limit(3) : null
+  const questionIds = credits?.data?.map(c => c.ref) ?? []
+  const answers = community && questionIds.length ? await community.from('forum_entries').select('id,title,accepted_id')
+    .eq('kind', 'question').in('id', questionIds) : null
   const repBadges = rep ? badgesFor(rep) : []
 
   const memberSince = new Date(profile.created_at).toLocaleDateString('en-US', { month: 'long', year: 'numeric' })
@@ -172,6 +180,12 @@ export default async function ProfilePage({ params }: { params: Promise<{ userna
       </div>
 
       {/* Reputation & badges */}
+      {!!answers?.data?.length && <section className="mb-6">
+        <h2 className="font-serif text-2xl mb-2">Accepted answers</h2>
+        {answers.data.map(q => <Link key={q.id} className="block text-sm py-1 text-teal-800 hover:underline break-words"
+          href={'/forum?thread=' + q.id + '#entry-' + q.accepted_id}>{q.title} →</Link>)}
+      </section>}
+
       {rep && rep.reputation > 0 && (
         <div className="rounded-xl border border-border bg-card/40 p-4 mb-8 flex items-center gap-5">
           <div className="text-center shrink-0">

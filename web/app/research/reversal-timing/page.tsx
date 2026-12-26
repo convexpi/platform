@@ -1,3 +1,4 @@
+import { ResearchActions } from '@/components/forum/interactions'
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { Weights } from './weights'
@@ -22,6 +23,7 @@ export default function ReversalTiming() {
         If the test starts measuring returns on day 22, it misses the rebound. Move the slider to
         one day, then remove the skip. How much of the monthly comparison can now capture a next-day move?</p>
     </header>
+    <ResearchActions path="/research/reversal-timing" />
     <Weights />
     <section className="space-y-4 leading-7">
       <h2 className="font-serif text-3xl">One day gets one chance</h2>

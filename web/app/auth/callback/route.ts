@@ -1,11 +1,11 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { classroomDestination } from '@/lib/classroom'
+import { loginDestination } from '@/lib/login-destination'
 import { createClient } from '@/lib/supabase/server'
 
 export async function GET(request: NextRequest) {
   const { searchParams, origin } = new URL(request.url)
   const code = searchParams.get('code')
-  const next = classroomDestination(searchParams.get('next')) ?? '/dashboard'
+  const next = loginDestination(searchParams.get('next'))
 
   if (code) {
     const supabase = await createClient()

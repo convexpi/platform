@@ -28,6 +28,7 @@ export async function middleware(request: NextRequest) {
 
   if (isProtected && !user) {
     const destination = new URL('/login', request.url)
+    if (request.nextUrl.pathname.startsWith('/dashboard')) destination.searchParams.set('next', '/dashboard')
     if (request.nextUrl.pathname.startsWith('/classroom/')) destination.searchParams.set('next', request.nextUrl.pathname)
     return NextResponse.redirect(destination)
   }

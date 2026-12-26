@@ -3,6 +3,7 @@ import { readFileSync } from 'fs'
 import { join } from 'path'
 import { createClient } from '@/lib/supabase/server'
 import { Button } from '@/components/ui/button'
+import { ResearchHome } from '@/components/research-desk/home'
 import { HeroViz } from '@/components/hero-viz'
 
 export const dynamic = 'force-dynamic'
@@ -38,6 +39,9 @@ const ORG = 'https://github.com/convexpi'
 
 export default async function Home() {
   const supabase = await createClient()
+  const { data: { user } } = await supabase.auth.getUser()
+  if (user) return <ResearchHome userId={user.id} />
+
   const anomalies = loadAnomalyStats()
 
   const { data: demoRows } = await supabase
@@ -70,17 +74,15 @@ export default async function Home() {
           <div className="grid lg:grid-cols-[1fr_480px] gap-16 items-center">
             <div className="flex flex-col gap-7 max-w-2xl">
               <p className="text-xs font-semibold tracking-[0.2em] text-[#C9A34E] uppercase">
-                Quantitative Finance · Experimental Method · Open Source
+                Open-source finance · Community research
               </p>
               <h1 className="font-serif text-5xl lg:text-6xl xl:text-7xl leading-[1.05] text-foreground">
                 Discover what works{' '}
                 <span className="italic">in the real world.</span>
               </h1>
               <p className="text-lg text-muted-foreground leading-relaxed max-w-xl">
-                An open platform for empirical finance. <strong className="text-foreground font-medium">Learn</strong> the
-                methods, <strong className="text-foreground font-medium">experiment</strong> against hidden
-                holdouts and live markets, and <strong className="text-foreground font-medium">contribute</strong> to
-                a shared research commons — code, replications, and wikis, all in the open.
+                Learn finance by testing ideas with other people. Run an open-source replication,
+                challenge a result in the forum, and share the code behind your own findings.
               </p>
               <blockquote className="border-l-2 border-[#C9A34E] pl-4 text-muted-foreground italic text-base">
                 Reality is the final test set.
@@ -105,6 +107,11 @@ export default async function Home() {
                   </Button>
                 </Link>
               </div>
+              <p className="text-sm text-muted-foreground">
+                <Link href="/forum" className="font-medium text-teal-800 hover:underline">Ask the community →</Link>
+                <span className="mx-2">·</span>
+                <a href={ORG} className="font-medium text-teal-800 hover:underline">Explore the code on GitHub ↗</a>
+              </p>
               <p className="text-sm text-muted-foreground">
                 Work in{' '}
                 <Link href="/sdks" className="text-foreground font-medium underline underline-offset-4 decoration-muted-foreground/40 hover:decoration-foreground">
