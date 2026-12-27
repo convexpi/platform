@@ -1,8 +1,8 @@
 /**
  * reputation.ts — community reputation + badges.
  *
- * Reputation is a persistent points ledger (public.contributions) aggregated by the
- * contributor_reputation view. Badges are derived from the per-kind counts. The ethos: reward
+ * The research_reputation view combines the persistent contributions ledger
+ * with current answer scores and independent reviews. Badges are derived from the per-kind counts. The ethos: reward
  * intellectual honesty (finding a dead factor counts), not just activity.
  */
 
@@ -19,6 +19,9 @@ export interface RepRow {
   n_ghost: number
   n_podium: number
   n_accepted?: number
+  n_reviews?: number
+  n_popular?: number
+  n_endorsed?: number
 }
 
 export type BadgeTier = 'bronze' | 'silver' | 'gold' | 'special'
@@ -41,6 +44,12 @@ export function badgesFor(r: RepRow): Badge[] {
   if (accepted >= 10) add('mentor', 'Mentor', 'gold', '10 answers accepted by other members')
   else if (accepted >= 3) add('guide', 'Guide', 'silver', '3 answers accepted by other members')
   else if (accepted) add('helper', 'Helper', 'bronze', 'An answer accepted by another member')
+
+  const reviews = r.n_reviews ?? 0
+  if (reviews >= 10) add('senior-reviewer', 'Senior reviewer', 'gold', '10 independent replication reviews')
+  else if (reviews >= 3) add('regular-reviewer', 'Regular reviewer', 'silver', '3 independent replication reviews')
+  else if (reviews) add('reviewer', 'Reviewer', 'bronze', 'An independent replication review')
+  if (r.n_popular) add('community-pick', 'Community pick', 'silver', 'An answer to another member with a net score of at least 2')
 
   // Replications
   if (r.n_replications >= 15) add('cartographer', 'Cartographer', 'gold', '15+ strategy replications contributed')
@@ -75,6 +84,7 @@ export const POINT_RULES: { action: string; points: string }[] = [
   { action: 'Replicate a factor that turns out dead/fading (Ghostbuster)', points: '+10' },
   { action: 'Write or improve a paper wiki', points: '+10' },
   { action: 'A strategy survives out-of-sample', points: '+15' },
-  { action: 'Another member accepts your answer (while accepted)', points: '+5' },
+  { action: 'Another member accepts your answer', points: '+5' },
+  { action: 'Your answer to another member has a net score of 2 or more', points: '+3' },
   { action: 'Submit a graded strategy', points: '+2' },
 ]

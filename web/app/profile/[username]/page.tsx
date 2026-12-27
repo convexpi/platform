@@ -5,6 +5,8 @@ import { createClient } from '@/lib/supabase/server'
 import { CopyProfileLink } from './copy-link'
 import { FollowButton } from '@/components/follow-button'
 import { Avatar } from '@/components/avatar'
+import { CreditList } from '@/components/forum/recognition'
+import { recentCredits } from '@/lib/recognition'
 import { badgesFor, TIER_STYLE, type RepRow } from '@/lib/reputation'
 import type { GradeReport } from '@/lib/types'
 
@@ -66,32 +68,12 @@ export default async function ProfilePage({ params }: { params: Promise<{ userna
     if (r.alphas_discovered) totalAlphasFound += r.alphas_discovered
   }
 
-  // Community reputation (persistent points ledger, aggregated by the contributor_reputation view).
-  // A person can have rows under both their platform user_id and their GitHub handle — merge them.
-  const repOr = [`user_id.eq.${profile.id}`]
-  if (profile.github_username) repOr.push(`github_username.eq.${profile.github_username}`)
-  const { data: repData } = await supabase.from('contributor_reputation').select('*').or(repOr.join(','))
-  let rep: RepRow | null = null
-  for (const row of (repData ?? []) as RepRow[]) {
-    if (!rep) { rep = { ...row } }
-    else {
-      rep.reputation += row.reputation
-      rep.n_contributions += row.n_contributions
-      rep.n_replications += row.n_replications
-      rep.n_wiki += row.n_wiki
-      rep.n_submissions += row.n_submissions
-      rep.n_survivor += row.n_survivor
-      rep.n_ghost += row.n_ghost
-      rep.n_podium += row.n_podium
-      rep.n_accepted = (rep.n_accepted ?? 0) + (row.n_accepted ?? 0)
-    }
-  }
-  const community = rep?.n_accepted ? tryCreateAdminClient() : null
-  const credits = community ? await community.from('contributions').select('ref,forum_answer_id')
-    .eq('user_id', profile.id).eq('kind', 'forum_accepted').order('created_at', { ascending: false }).limit(3) : null
-  const questionIds = credits?.data?.map(c => c.ref) ?? []
-  const answers = community && questionIds.length ? await community.from('forum_entries').select('id,title,accepted_id')
-    .eq('kind', 'question').in('id', questionIds) : null
+  const community = tryCreateAdminClient()
+  const [standing, credits] = community ? await Promise.all([
+    community.from('research_reputation').select('*').eq('user_id', profile.id).maybeSingle(),
+    recentCredits(community, profile.id),
+  ]) : []
+  const rep = standing?.data as RepRow | null
   const repBadges = rep ? badgesFor(rep) : []
 
   const memberSince = new Date(profile.created_at).toLocaleDateString('en-US', { month: 'long', year: 'numeric' })
@@ -180,13 +162,7 @@ export default async function ProfilePage({ params }: { params: Promise<{ userna
       </div>
 
       {/* Reputation & badges */}
-      {!!answers?.data?.length && <section className="mb-6">
-        <h2 className="font-serif text-2xl mb-2">Accepted answers</h2>
-        {answers.data.map(q => <Link key={q.id} className="block text-sm py-1 text-teal-800 hover:underline break-words"
-          href={'/forum?thread=' + q.id + '#entry-' + q.accepted_id}>{q.title} →</Link>)}
-      </section>}
-
-      {rep && rep.reputation > 0 && (
+      {rep && (rep.reputation > 0 || repBadges.length > 0) && (
         <div className="rounded-xl border border-border bg-card/40 p-4 mb-8 flex items-center gap-5">
           <div className="text-center shrink-0">
             <div className="text-2xl font-mono font-bold text-foreground tabular-nums">
@@ -207,6 +183,7 @@ export default async function ProfilePage({ params }: { params: Promise<{ userna
             ) : (
               <p className="text-xs text-muted-foreground">Earning reputation for contributions.</p>
             )}
+            {!!rep.n_reviews && <p className="mt-2 text-xs text-muted-foreground">{rep.n_reviews} independent {rep.n_reviews === 1 ? 'review' : 'reviews'}</p>}
             <Link href="/contributors"
               className="inline-block text-xs text-muted-foreground hover:text-foreground underline underline-offset-4 mt-2">
               Community leaderboard →
@@ -214,6 +191,15 @@ export default async function ProfilePage({ params }: { params: Promise<{ userna
           </div>
         </div>
       )}
+
+      {!!credits?.length && <section className="mb-8" aria-label="Research contributions">
+        <h2 className="font-serif text-2xl">Answers and reviews</h2>
+        <CreditList items={credits}/>
+      </section>}
+      {isOwner && <div className="mb-6 text-sm flex flex-wrap gap-x-5 gap-y-2 text-teal-800">
+        <Link className="hover:underline" href="/forum?sort=open">Find unanswered questions →</Link>
+        <Link className="hover:underline" href="/teams/reviews">Review a finding →</Link>
+      </div>}
 
       {/* Stats */}
       {rows.length > 0 && (

@@ -43,6 +43,7 @@ export async function loadForum(db: Database, params: Params, viewer: string | n
   let entries: Entry[] = []
   let thread: Entry | null = null
   let more = false
+  let openCount: number | null = null
   let accepted: Entry | null = null
   let highlighted: Entry | null = null
   let following = false
@@ -71,7 +72,8 @@ export async function loadForum(db: Database, params: Params, viewer: string | n
       entries = rows.data
     }
   } else if (view !== 'chat') {
-    let query = db.from('forum_listing').select('*')
+    const open = view === 'questions' && sort === 'open'
+    let query = db.from('forum_listing').select('*', open ? { count: 'exact' } : {})
     if (view === 'thread') {
       const question = await db.from('forum_listing').select('*').eq('id', params.thread).eq('kind', 'question').maybeSingle()
       if (question.error) throw question.error
@@ -101,10 +103,11 @@ export async function loadForum(db: Database, params: Params, viewer: string | n
       if (area) query = query.eq('area', area)
       if (params.research) query = query.eq('subject', params.research)
       if (q) query = query.ilike('title', '%' + q.replace(/[\\%_]/g, '\\$&') + '%')
-      if (sort === 'open') query = query.eq('answers', 0)
+      if (open) query = query.eq('answers', 0).is('replication_task', null)
     }
     if (view === 'thread' || sort === 'top') query = query.order('score', { ascending: false })
-    const rows = await query.order('created_at', { ascending: false }).order('id').range(start, start + 15)
+    const rows = await query.order('created_at', { ascending: open }).order('id').range(start, start + 15)
+    if (open) openCount = rows.count
     if (rows.error) throw rows.error
     more = rows.data.length > 15
     entries = rows.data.slice(0, 15)
@@ -126,7 +129,7 @@ export async function loadForum(db: Database, params: Params, viewer: string | n
       .eq('author_id',viewer).not('review_outcome','is',null).maybeSingle() : null,
   ]) : [null, null]
   const labels = new Map(catalog.map(r => [r.path, r.title]))
-  return { view, q, area, room, page, sort, following, subject, subjectScore: score?.data?.score ?? 0, entries,
+  return { view, openCount, q, area, room, page, sort, following, subject, subjectScore: score?.data?.score ?? 0, entries,
     mine, research, thread, more, labels,
     counts: reviews?.data, ownReview: ownReview?.data?.id,
     canReview: !!viewer && !!reviews?.data && viewer !== thread?.author_id && !ownReview?.data && !ownReview?.error }

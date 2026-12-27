@@ -7,6 +7,7 @@ import { ArrowRight, ArrowUpRight, Bookmark, BookOpen, LoaderCircle, RefreshCw, 
 import { LIVE_MIN_DAYS } from '@/lib/sp500-scoring'
 import type { DeskVisit } from '@/lib/desk-briefing'
 import { NoticeLink } from '@/components/inbox-controls'
+import { Recognition } from '@/components/forum/recognition'
 import { Voting } from '@/components/forum/interactions'
 import { discussion } from '@/lib/forum'
 import { NetworkFeed } from '@/components/network-feed'
@@ -297,16 +298,24 @@ export function Desk({ userId, preferences, community, weekly, visit, today, ite
           {community?.steps === null && <p role="status" className="text-xs mt-2">Team updates couldn’t load.</p>}
           <Link href={'/teams?study=' + weekly.id} className={action + ' mt-3 inline-block'}>Weekly replication team →</Link>
         </section>}
-        <FactorMonitor month={month} factors={factors} />
-        <section className={card}>
+        <section aria-label="Community questions" className={card}>
           <p className={eyebrow + ' text-teal-800'}>Open-source finance</p>
-          <h2 className="font-serif text-2xl mt-1">Community questions</h2>
-          {community?.latest.length ? <div className="divide-y">
+          {community?.standing && <div className="flex items-center gap-3 mt-3 text-xs flex-wrap">
+            <span>Your reputation</span><Recognition row={community.standing}/>
+          </div>}
+          <h2 className="font-serif text-2xl mt-2">{community?.open?.count ? 'Waiting for a first answer' : 'Community questions'}</h2>
+          {community?.open?.items.length ? <div className="divide-y">
+            {community.open.items.map(row => <Link key={row.id} href={'/forum?thread=' + row.id} className="block py-3 text-sm hover:underline [overflow-wrap:anywhere]">
+              {row.title}<span className="block mt-1 text-xs text-teal-800">Asked {deskDate(row.created_at)} · Answer →</span>
+            </Link>)}
+          </div> : community?.latest.length ? <div className="divide-y">
             {community.latest.map(row => <Link key={row.id} href={'/forum?thread=' + row.id} className="block py-3 text-sm hover:underline break-words">
-              {row.title}<span className="block mt-1 text-xs text-muted-foreground">{row.answers === 0 ? 'Be the first to answer' : row.answers + (row.answers === 1 ? ' answer' : ' answers')}</span>
+              {row.title}<span className="block mt-1 text-xs text-muted-foreground">{row.answers} {row.answers === 1 ? 'answer' : 'answers'}</span>
             </Link>)}
           </div> : <p className="my-3 text-sm text-muted-foreground">Ask about a result, share a notebook or help someone get started.</p>}
-          <div className="flex gap-4 flex-wrap mt-2">
+          <div className="flex gap-x-4 gap-y-3 flex-wrap mt-2">
+            <Link href="/forum?sort=open" className={action}>Unanswered questions →</Link>
+            <Link href="/contributors" className={action}>Contributors →</Link>
             <Link href="/teams/reviews" className={action}>Review a result →</Link>
             <Link href="/community/activity" className={action}>My activity feed →</Link>
             <Link href="/forum" className={action}>Forum →</Link>
@@ -315,6 +324,7 @@ export function Desk({ userId, preferences, community, weekly, visit, today, ite
             <a href="https://github.com/convexpi" className={action}>GitHub ↗</a>
           </div>
         </section>
+        <FactorMonitor month={month} factors={factors} />
         <section className="px-5 py-4 border-l-2 border-brand-gold bg-secondary/60">
           <p className={eyebrow}>Today’s question · {daily.label}</p>
           <h2 className="font-serif text-2xl leading-tight my-2">{daily.question}</h2>

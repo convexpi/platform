@@ -119,6 +119,7 @@ export function Nav() {
         { href: '/challenge', label: 'Weekly challenge' },
         { href: '/teams', label: 'Replication teams' },
         { href: '/forum', label: 'Research forum' },
+        { href: '/forum?sort=open', label: 'Unanswered questions' },
         { href: '/forum?view=research', label: 'Top research' },
         { href: '/forum?room=start', label: 'Chat rooms' },
         { href: '/projects',     label: 'Projects' },

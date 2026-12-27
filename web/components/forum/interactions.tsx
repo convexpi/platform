@@ -12,9 +12,10 @@ export const primary = 'inline-flex items-center gap-2 text-sm font-medium bg-br
 const field = 'w-full bg-background rounded-md px-3 py-2 text-sm border'
 const retry = 'Couldn’t confirm this change. Refresh and try again.'
 
-export function Voting({ target, initial, login, own = false, label }: {
-  target: string; initial: Vote; login: string | null; own?: boolean; label: string
+export function Voting({ target, initial, login, own = false, label, answer }: {
+  target: string; initial: Vote; login: string | null; own?: boolean; label: string; answer?: boolean
 }) {
+  const router = useRouter()
   const [result, setResult] = useState<Vote | null>(null)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
@@ -24,8 +25,10 @@ export function Voting({ target, initial, login, own = false, label }: {
     setError('')
     try {
       const response = await participate({ type: 'vote', target, value: value === mine ? 0 : value })
-      if (response.vote) setResult(response.vote)
-      else setError(response.error ?? retry)
+      if (response.vote) {
+        setResult(response.vote)
+        if (answer && (score >= 2) !== (response.vote.score >= 2)) router.refresh()
+      } else setError(response.error ?? retry)
     } catch { setError(retry) } finally { setBusy(false) }
   }
   function control(direction: number) {

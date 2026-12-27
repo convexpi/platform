@@ -7,6 +7,8 @@ import { Voting } from '@/components/forum/interactions'
 import { participate } from '@/app/forum/actions'
 import { Message } from '@/components/forum/message'
 
+const refresh = vi.fn()
+vi.mock('next/navigation', () => ({ useRouter: () => ({refresh}) }))
 vi.mock('@/app/forum/actions', () => ({ participate: vi.fn() }))
 
 describe('community entry points', () => {
@@ -42,6 +44,16 @@ describe('social controls', () => {
     fireEvent.click(up)
     await waitFor(() => expect(screen.getByText('6')).toBeVisible())
     expect(respond).toHaveBeenLastCalledWith({ type: 'vote', target: '/research/timing', value: 0 })
+  })
+  it('refreshes author credit when an answer crosses the two-vote threshold', async () => {
+    const respond = vi.mocked(participate)
+    respond.mockResolvedValueOnce({ vote: { mine: 1, score: 2 } }).mockResolvedValueOnce({ vote: { mine: 0, score: 1 } })
+    render(<Voting answer target="answer" initial={{ mine: 0, score: 1 }} login={null} label="response" />)
+    const up = screen.getByRole('button', {name: 'Upvote response'})
+    fireEvent.click(up)
+    await waitFor(() => expect(refresh).toHaveBeenCalledTimes(1))
+    fireEvent.click(up)
+    await waitFor(() => expect(refresh).toHaveBeenCalledTimes(2))
   })
   it('keeps the score on failure and tells the reader', async () => {
     vi.mocked(participate).mockResolvedValueOnce({ error: 'Please retry.' })

@@ -11,6 +11,10 @@ import { Room } from '@/components/forum/room'
 import { outcomes } from '@/lib/replication-review'
 import { ReviewSummary } from '@/components/forum/review-counts'
 import { BaselineCheck } from '@/components/forum/baseline'
+import { Recognition } from '@/components/forum/recognition'
+import { reputations } from '@/lib/recognition'
+import { weeklyChallenge } from '@/lib/community-challenge'
+import { notes } from '@/lib/replication-notes'
 import { loadForum } from './data'
 
 export const metadata = {
@@ -42,6 +46,11 @@ export default async function ForumPage({ searchParams }: { searchParams: Promis
   </section>
   const { area, view, q, room, page, thread, subject, following, sort, labels, entries, more, mine } = result
   const questions = view === 'questions'
+  const open = questions && sort === 'open'
+  const weekly = weeklyChallenge(new Date())
+  const standings = db && view !== 'reports' ? await reputations(db, [
+    ...entries.map(row => row.author_id), ...(thread ? [thread.author_id] : []),
+  ]) : null
   const ranking = view === 'research'
   const review = view === 'reports'
   const back = thread ? '/forum?thread=' + thread.id : subject ? discussion(subject.path)
@@ -52,9 +61,9 @@ export default async function ForumPage({ searchParams }: { searchParams: Promis
     for (const key of [...next.keys()]) if (!next.get(key)) next.delete(key)
     return '/forum' + (next.size ? '?' + next : '')
   }
-  function vote(target: string, score: number, label: string, own = false) {
+  function vote(target: string, score: number, label: string, own = false, answer = false) {
     return <Voting key={target + ':' + score + ':' + mine.get(target)} target={target}
-      initial={{ score, mine: mine.get(target) ?? 0 }} label={label} own={own} login={viewer ? null : back} />
+      initial={{ score, mine: mine.get(target) ?? 0 }} label={label} own={own} answer={answer} login={viewer ? null : back} />
   }
   function entryCard(entry: Entry) {
     const own = entry.author_id === viewer
@@ -71,6 +80,7 @@ export default async function ForumPage({ searchParams }: { searchParams: Promis
         {entry.accepted_id && !entry.replication_task && <span className="font-medium text-teal-800">✓ Solved</span>}
         {review && <Link className={link} href={destination}>View context ↗</Link>}
         <Byline entry={entry} />
+        <Recognition row={standings?.get(entry.author_id)}/>
       </div>
       {entry.title && <h2 className={detail ? 'font-serif text-3xl sm:text-4xl mb-3' : 'font-semibold text-lg leading-snug mb-1.5'}>
         <Link className="hover:underline underline-offset-4" href={destination}>{entry.title}</Link></h2>}
@@ -78,9 +88,10 @@ export default async function ForumPage({ searchParams }: { searchParams: Promis
       {entry.subject && !subject && <Link className={'inline-block mt-2 text-xs ' + link}
         href={discussion(entry.subject)}>Discussing · {labels.get(entry.subject) ?? 'Library paper'}</Link>}
       <div className="flex gap-x-4 gap-y-2 items-center flex-wrap mt-3">
-        {entry.kind !== 'chat' && vote(entry.id, entry.score, isQuestion ? entry.title! : 'answer by ' + entry.username, own)}
+        {entry.kind !== 'chat' && vote(entry.id, entry.score, isQuestion ? entry.title! : 'answer by ' + entry.username, own, entry.kind === 'answer')}
         {isQuestion && <Link href={destination} className={'text-sm flex gap-1.5 items-center ' + link}>
-          <MessageCircle size={15} />{entry.answers} {entry.answers === 1 ? 'answer' : 'answers'}</Link>}
+          <MessageCircle size={15} />{!entry.answers && !own && !detail ? (entry.replication_task ? 'Review this result' : 'Be first to answer') :
+            entry.answers + (entry.answers === 1 ? ' answer' : ' answers')}</Link>}
         {(thread || view === 'following') && isQuestion && viewer && <FollowQuestion key={entry.id + String(following)} id={entry.id} initial={view === 'following' || following} />}
         {detail && viewer && <Controls id={entry.id} owner={own} moderator={admin} review={review} question={isQuestion}
           canAccept={entry.kind === 'answer' && thread?.author_id === viewer} accepted={accepted} />}
@@ -91,9 +102,10 @@ export default async function ForumPage({ searchParams }: { searchParams: Promis
   return <div className="mx-auto max-w-6xl px-4 sm:px-7 py-8 md:py-11">
     <header className="mb-7">
       <p className={eyebrow + ' text-teal-800'}>Community · Open-source finance</p>
-      <h1 className="font-serif text-5xl sm:text-6xl my-2">{room ? 'Chat rooms' : ranking ? 'Community picks' : review ? 'Reported posts' : 'Research forum'}</h1>
+      <h1 className="font-serif text-5xl sm:text-6xl my-2">{room ? 'Chat rooms' : ranking ? 'Community picks' : review ? 'Reported posts' : open ? 'Unanswered questions' : 'Research forum'}</h1>
       <p className="text-muted-foreground leading-relaxed max-w-2xl">
         {room ? 'Talk through a result with other readers. Start a forum question when the answer deserves a permanent home.' :
+          open ? 'Start with the oldest question. Share a source, show a calculation or explain one step that helped you.' :
           ranking ? 'Vote for work that helps you understand, reproduce or challenge a result. Scores reflect community votes, not expected returns.' :
           'Ask your first question, compare results with other researchers, or share a fix that others can run.'}
       </p>
@@ -143,6 +155,10 @@ export default async function ForumPage({ searchParams }: { searchParams: Promis
             {['Latest', 'Top voted', 'Unanswered'][i]}</Link>)}
           {area && <Link className={link + ' text-xs'} href={href({area: ''})}>{areas[area].label} ×</Link>}
         </div>}
+        {open && <div className="flex flex-wrap gap-x-5 gap-y-2 text-sm py-4 text-muted-foreground">
+          <span>{result.openCount ?? entries.length} waiting for a first reply · Oldest first</span>
+          <Link href="/teams/reviews" className={link}>Replication reviews →</Link>
+        </div>}
         {thread && <>
           {entryCard(thread)}
           {thread.replication_task && <section aria-label="Community reviews" className="my-5 p-4 sm:p-5 rounded-xl bg-card border space-y-3">
@@ -158,6 +174,8 @@ export default async function ForumPage({ searchParams }: { searchParams: Promis
                 !viewer ? <Link className={link} href={'/login?next=' + encodeURIComponent(back)}>Sign in to review →</Link> : null}</p>}
             {thread.subject && <BaselineCheck study={thread.subject.slice('/replications/'.length)}/>}
           </section>}
+          {!thread.replication_task && thread.author_id === viewer && thread.answers > 0 && !thread.accepted_id &&
+            <p className="mt-4 text-sm text-teal-800">Did someone solve it? Accept their answer to pin it and give them credit.</p>}
           <div className="my-5"><Composer key={thread.id} canReview={result.canReview} parent={thread.id} area={thread.area} signedIn={!!viewer} back={back} /></div>
           {thread.answers > 0 && <h2 className="text-xl font-serif mb-4">Answers · Accepted first, then by score</h2>}
         </>}
@@ -176,8 +194,14 @@ export default async function ForumPage({ searchParams }: { searchParams: Promis
           <Link className={link + ' text-sm'} href={discussion(r.path)}>Discuss →</Link>
         </article>)}
         {view !== 'following' && !room && !thread && !entries.length && !result.research.length && <div className="my-6 bg-secondary/60 border-l-2 border-brand-gold p-5">
-          <p className="font-serif text-2xl">{review ? 'No open reports' : q || ranking || page > 1 ? 'No matches' : 'No questions yet'}</p>
-          {questions && !q && <p className="text-sm mt-2">{subject ? 'Which assumption would you change first? Share what you tried and what happened.' : areas[area ?? 'start'].prompt}</p>}
+          <p className="font-serif text-2xl">{review ? 'No open reports' : q || ranking || page > 1 ? 'No matches' : open ? 'No questions waiting here' : 'No questions yet'}</p>
+          {questions && !q && !subject && !area && page===1 && <>
+            <p className="text-sm mt-2 text-muted-foreground">Start a discussion about this week’s study.</p>
+            <p className="my-3 font-medium">{notes[weekly.id].question}</p>
+            <Link className={link + ' text-sm'} href={'/challenge?study=' + weekly.id + '#discussion'}>Open the study discussion →</Link>
+          </>}
+          {open && (q || subject || area) && <Link href="/forum?sort=open" className={link + ' text-sm'}>See all unanswered questions →</Link>}
+          {questions && !q && (subject || area) && !open && <p className="text-sm mt-2">{subject ? 'Which assumption would you change first? Share what you tried and what happened.' : areas[area ?? 'start'].prompt}</p>}
         </div>}
         {(more || page > 1) && <nav className="flex gap-5 mt-5 text-sm" aria-label="Pages">
           {page > 1 && <Link className={link} href={href({page: String(page - 1)})}>← Previous</Link>}
@@ -190,12 +214,21 @@ export default async function ForumPage({ searchParams }: { searchParams: Promis
           <div className="grid gap-3">
             {areaKeys.map(k => <div key={k} className="flex justify-between gap-2 items-center text-sm">
               <Link className={'hover:underline ' + ((room ?? area) === k ? 'text-teal-800 font-semibold' : '')}
-                href={room ? '/forum?room=' + k : '/forum?area=' + k}>{room && '# '}{areas[k].label}</Link>
+                href={room ? '/forum?room=' + k : '/forum?area=' + k + (open ? '&sort=open' : '')}>{room && '# '}{areas[k].label}</Link>
               <Link className={link + ' text-xs flex items-center'} href={'/forum?' + (room ? 'area=' : 'room=') + k}
                 aria-label={areas[k].label + (room ? ' questions' : ' chat')}>{!room && <Hash size={12}/>}{room ? 'Q&A' : 'Chat'}</Link>
             </div>)}
           </div>
         </section>
+        {!room && !review && <section className={card}>
+          <p className={eyebrow + ' text-teal-800'}>Research reputation</p>
+          <h2 className="font-serif text-2xl my-2">Help someone get unstuck</h2>
+          <p className="text-sm text-muted-foreground leading-relaxed">Earn 3 points when your answer to another member reaches a net score of 2, or 5 if they accept it.</p>
+          <div className="grid gap-2 text-sm mt-3">
+            {!open && <Link className={link} href="/forum?sort=open">Unanswered questions →</Link>}
+            <Link className={link} href="/contributors">Meet the contributors →</Link>
+          </div>
+        </section>}
         {questions && <CommunityChallenge selected={subject?.path} />}
         <section className="rounded-lg bg-brand-navy text-white p-5">
           <Code2 size={23} className="text-[#edd097]" />

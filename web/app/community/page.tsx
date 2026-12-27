@@ -5,6 +5,8 @@ import { FollowButton } from '@/components/follow-button'
 import { Avatar } from '@/components/avatar'
 import { teamLink } from '@/lib/replication-teams'
 import { paperFor } from '@/lib/replication-citations'
+import { reputations } from '@/lib/recognition'
+import { Recognition } from '@/components/forum/recognition'
 import { CommunitySearch } from './search'
 
 export const metadata = { title: 'Researchers — ConvexPi', description: 'Find collaborators by study, published work and forum answers.' }
@@ -31,7 +33,10 @@ export default async function CommunityPage({ searchParams }: { searchParams: Pr
   const rows = view==='following' && !following.size ? { data:[], count:0, error:null } :
     await query.order('recent',{ascending:false,nullsFirst:false}).order('created_at',{ascending:false}).order('id').range(start,start+size-1)
   const ids = rows.data?.filter(p=>p.teams).map(p=>p.id) ?? []
-  const teams = ids.length ? await db.from('replication_members').select('user_id,subject').in('user_id',ids) : null
+  const [teams, standings] = await Promise.all([
+    ids.length ? db.from('replication_members').select('user_id,subject').in('user_id',ids) : null,
+    reputations(db, rows.data?.map(p=>p.id) ?? []),
+  ])
   function href(tab: string, next=1) {
     const search = new URLSearchParams({view:tab})
     if (q) search.set('q',q)
@@ -44,7 +49,8 @@ export default async function CommunityPage({ searchParams }: { searchParams: Pr
     <p className="text-sm text-muted-foreground">Find people by name, university, bio, study or discussion. Follow them to see their public work on your Research Desk.</p>
     <div className="flex gap-5 my-5 flex-wrap">
       <Link href="/teams" className={link}>Join a replication team →</Link>
-      <Link href="/forum" className={link}>Research forum →</Link>
+      <Link href="/forum?sort=open" className={link}>Unanswered questions →</Link>
+      <Link href="/contributors" className={link}>Contributor leaderboard →</Link>
       <Link href={user?'/community/activity':'/login?next=/community'} className={link}>{user?'My activity feed':'Sign in to follow'} →</Link>
     </div>
     <CommunitySearch key={view} initialQuery={q} view={view}/>
@@ -65,9 +71,10 @@ export default async function CommunityPage({ searchParams }: { searchParams: Pr
           </Link>
           {user && user.id!==p.id && !follows?.error && <FollowButton targetId={p.id} initialIsFollowing={following.has(p.id)} initialFollowerCount={p.followers} hideCount/>}
         </div>
+        {standings.has(p.id) && <div className="mt-3"><Recognition row={standings.get(p.id)}/></div>}
         {p.bio && <p className="mt-3 text-sm text-muted-foreground line-clamp-2 break-words">{p.bio}</p>}
         <div className="flex gap-x-4 gap-y-1 flex-wrap mt-4 text-xs text-muted-foreground">
-          <span>{p.answers} answers</span><span>{p.accepted} accepted</span><span>{p.projects} publications</span><span>{p.followers} followers</span>
+          <span>{p.answers} answers</span><span>{standings.get(p.id)?.n_accepted ?? 0} accepted</span><span>{p.projects} publications</span><span>{p.followers} followers</span>
         </div>
         {teams?.data?.filter(m=>m.user_id===p.id).slice(0,3).map(m=><Link key={m.subject} className={link+' block mt-3'} href={teamLink(m.subject)}>
           {paperFor(m.subject.split('/').pop())?.authors} team →</Link>)}
