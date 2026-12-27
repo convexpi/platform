@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { Guide } from '@/app/challenge/session/guide'
@@ -52,11 +53,17 @@ describe('group research sessions', () => {
     expect(screen.queryByText(/Download notebook/)).toBeNull()
   })
   it('provides a stable participant invitation when clipboard access is unavailable', async () => {
-    render(<Invitation id={id} label={run.label} participant={participant}/>)
+    render(<Invitation sheet={1} id={id} label={run.label} participant={participant}/>)
+    expect(screen.getByText(/Participant cards/)).toHaveAttribute('href','/research/session-cards.pdf#page=1')
     click('Copy invitation')
     const manual = await screen.findByLabelText('Copy invitation manually') as HTMLTextAreaElement
     expect(manual.value).toContain('https://www.convexpi.ai' + participant)
     expect(manual.value).not.toContain('/session')
+  })
+  it('keeps the two printed discussion links per sheet in study picker order', () => {
+    const pdf = readFileSync('public/research/session-cards.pdf', 'latin1')
+    const links = [...pdf.matchAll(/\/URI \(https:\/\/www\.convexpi\.ai\/challenge\?study=([a-z0-9_]+)#discussion\)/g)]
+    expect(links.map(match => match[1])).toEqual(studyNames.flatMap(name => [name, name]))
   })
   it('exports a portable 15-minute event in UTC with escaped text and folded lines', () => {
     const url = 'https://www.convexpi.ai' + participant

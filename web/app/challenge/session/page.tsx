@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import { notFound, redirect } from 'next/navigation'
 import { weeklyChallenge } from '@/lib/community-challenge'
-import { paperFor } from '@/lib/replication-citations'
+import { paperFor, studyNames } from '@/lib/replication-citations'
 import { notes } from '@/lib/replication-notes'
 import { windowChallenge } from '@/lib/window-challenge'
 import { StudyPicker } from '../study-picker'
@@ -28,7 +28,7 @@ export default async function Session({ searchParams }: { searchParams: Promise<
     </div>
     <div className="grid lg:grid-cols-[minmax(0,1fr)_320px] gap-6 items-start">
       <Guide key={id} run={run} question={paper.question} prompt={notes[id].question}/>
-      <Invitation key={participant} id={id} label={run.label} participant={participant}/>
+      <Invitation sheet={studyNames.indexOf(id) + 1} key={participant} id={id} label={run.label} participant={participant}/>
     </div>
   </main>
 }

@@ -5,7 +5,7 @@ import { Check, Copy } from 'lucide-react'
 import { QRCodeSVG } from 'qrcode.react'
 import { invitation, sessionCalendar } from '@/lib/challenge-invite'
 
-export function Invitation({ id, label, participant }: { id: string; label: string; participant: string }) {
+export function Invitation({ id, label, participant, sheet }: { id: string; label: string; participant: string; sheet: number }) {
   const url = 'https://www.convexpi.ai' + participant
   const message = invitation(label, url)
   const [copied, setCopied] = useState<'done' | 'manual' | null>(null)
@@ -23,6 +23,10 @@ export function Invitation({ id, label, participant }: { id: string; label: stri
     </button>
     {copied === 'manual' && <textarea readOnly className="w-full border rounded-lg p-2 text-sm mt-3" rows={7} aria-label="Copy invitation manually" onFocus={e => e.target.select()} value={message}/>}
     <p className="text-xs text-muted-foreground leading-relaxed my-4">The link stays on this study when the weekly challenge changes. Anyone can try it without signing in.</p>
+    <div className="border-t py-4 text-left">
+      <a className="text-sm font-semibold text-teal-800 hover:underline" target="_blank" rel="noopener" href={'/research/session-cards.pdf#page=' + sheet}>Participant cards · PDF ↗</a>
+      <p className="mt-1 text-xs text-muted-foreground">Print page {sheet} for {label}. Two cards per sheet.</p>
+    </div>
     <details className="border-t pt-4 text-left text-sm">
       <summary className="cursor-pointer font-medium">Plan a session for later</summary>
       <form className="mt-4 grid gap-3 min-w-0" onSubmit={event => {
