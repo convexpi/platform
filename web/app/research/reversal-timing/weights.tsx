@@ -1,11 +1,12 @@
 'use client'
 
-import { useState } from 'react'
+import { AskResearch } from '@/components/forum/ask-research'
+import { useSharedChoice } from '@/components/forum/use-shared-choice'
 import { reversalWeights, weightsCsv, windows, type WindowName } from '@/lib/reversal-timing'
 
 export function Weights() {
-  const [mode, setMode] = useState<WindowName>('paper')
-  const [lag, setLag] = useState(21)
+  const [mode, setMode] = useSharedChoice<WindowName>('window','paper',Object.keys(windows) as WindowName[])
+  const [lag, setLag] = useSharedChoice('lag',21,Array.from({length:41},(_,i)=>i+1))
   const { rows, start, length, total } = reversalWeights(mode)
   const selected = rows[lag - 1]
   const early = rows.slice(0, 5).reduce((sum, r) => sum + r.count, 0)
@@ -49,6 +50,12 @@ export function Weights() {
     <div className="flex flex-wrap gap-4 text-sm mt-5 text-teal-800 underline underline-offset-4">
       <a href={'data:text/csv;charset=utf-8,' + encodeURIComponent(weightsCsv(rows))} download={'reversal-' + mode + '.csv'}>Download these weights (CSV)</a>
       <a href="/research/reversal_timing.py" download>Download Python</a>
+    </div>
+    <div className="mt-4">
+      <AskResearch label="Ask about this lag" path="/research/reversal-timing" view={'/research/reversal-timing?window=' + mode + '&lag=' + lag}
+        suggestion={'What does the weight at lag ' + lag + ' imply for the monthly reversal estimate?'}
+        evidence={windows[mode].label + ' · Lag ' + lag + ' · ' + selected.count + ' of ' + total + ' pairs (' +
+          selected.share.toFixed(2) + '%) · Coefficient weight ' + selected.weight.toFixed(3)}/>
     </div>
     <pre className="mt-3 text-xs overflow-auto rounded bg-secondary p-3">python3 reversal_timing.py --window {mode}</pre>
   </section>

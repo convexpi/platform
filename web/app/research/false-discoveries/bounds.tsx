@@ -1,10 +1,11 @@
 'use client'
 
-import { useState } from 'react'
+import { AskResearch } from '@/components/forum/ask-research'
+import { useSharedChoice } from '@/components/forum/use-shared-choice'
 import { rows } from '@/public/research/chen-table1.json'
 
 export function Bounds() {
-  const [printed, setPrinted] = useState(false)
+  const [printed, setPrinted] = useSharedChoice('printed', false, [true,false])
   const results = rows.map(row => {
     const input = printed ? row.printed : row.workbook
     const share = row.panel === 'A' ? input / 100 : Math.exp(-2 / (input - 2))
@@ -32,6 +33,12 @@ export function Bounds() {
           {' '}{printed ? 'All three differences come from rounding the inputs.' : 'Switch to the printed inputs to see what changes.'}
         </p>
       </div>
+    </div>
+    <div className="mt-4">
+      <AskResearch label="Ask about these bounds" path="/research/false-discoveries" view={'/research/false-discoveries?printed=' + printed}
+        suggestion="How much precision do we need to reproduce Table 1?"
+        evidence={(printed ? 'Printed table' : 'Workbook') + ' inputs · ' + matches + ' of ' + results.length +
+          ' bounds match Table 1. Last row mean ' + last.input + ' gives ' + last.bound.toFixed(3) + '% against ' + last.target + '% reported.'}/>
     </div>
     {['A', 'B'].map(panel => {
       const a = panel === 'A'

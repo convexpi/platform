@@ -1,11 +1,12 @@
 'use client'
 
-import { useState } from 'react'
+import { AskResearch } from '@/components/forum/ask-research'
+import { useSharedChoice } from '@/components/forum/use-shared-choice'
 import { earningsPath, fits } from '@/lib/earnings-clock'
 
 export function EarningsExperiment() {
-  const [surpriseFirst, setSurpriseFirst] = useState(true)
-  const [entry, setEntry] = useState(106)
+  const [surpriseFirst, setSurpriseFirst] = useSharedChoice('surpriseFirst',true,[true,false])
+  const [entry, setEntry] = useSharedChoice('entry',106,Array.from({length:57},(_,i)=>98+i/4))
   const path = earningsPath(surpriseFirst)
   const change = (105 / entry - 1) * 100
   const money = '$' + entry.toFixed(2)
@@ -70,6 +71,12 @@ export function EarningsExperiment() {
       </div>
       <p>These simple returns omit costs and the market adjustment. The break-even entry price is $105.
         A model could explain the day’s positive reaction even when the trade loses money.</p>
+      <AskResearch label="Ask about this experiment" path="/research/earnings-clock"
+        view={'/research/earnings-clock?surpriseFirst=' + surpriseFirst + '&entry=' + entry}
+        suggestion="How do the model comparison and the timing of entry affect interpretation?"
+        evidence={'Table 7 · R² changes in percentage points · ' + path.map(({ from, to, added }) =>
+          added + ' +' + (to.fit - from.fit).toFixed(1)).join(', then ') +
+          '\nFictional trade · Entry ' + money + ' · Close $105 · Return before costs ' + change.toFixed(2) + '%'}/>
       <a className="inline-block text-sm text-teal-800 underline underline-offset-4" download href="/research/earnings_clock.py">Download Python</a>
       <pre className="bg-secondary rounded-lg p-3 text-xs sm:text-sm overflow-auto">python3 earnings_clock.py --entry {entry.toFixed(2)}</pre>
     </section>

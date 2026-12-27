@@ -1,6 +1,8 @@
 'use client'
 
 import Link from 'next/link'
+import { AskResearch } from '@/components/forum/ask-research'
+import { useSharedChoice } from '@/components/forum/use-shared-choice'
 import { useState } from 'react'
 import { ArrowUpRight, Download } from 'lucide-react'
 import { STUDIES, studyData, summarize } from '@/lib/studies'
@@ -71,8 +73,8 @@ function StudyExercise({ study }: { study: Study }) {
 }
 
 function Experiment({ study }: { study: Study }) {
-  const [offset, setOffset] = useState(0)
-  const [costs, setCosts] = useState(false)
+  const [offset, setOffset] = useSharedChoice<number>('offset',0,[0,1,10])
+  const [costs, setCosts] = useSharedChoice('costs',false,study.id === 'industry' ? [false,true] : [false])
   const data = studyData(study.id, costs)
   const split = data.split + offset
   const before = summarize(data.years.filter(([y]) => y < split))
@@ -137,6 +139,14 @@ function Experiment({ study }: { study: Study }) {
       {study.id === 'industry' && <Link href="/research/timing" className="inline-block text-sm font-medium mt-5 underline underline-offset-4">
         Lab exercise 2 · Compare monthly and next-session trades →
       </Link>}
+      <div className="mt-4">
+        <AskResearch path="/research" label="Ask about this chart"
+          view={'/research?study=' + study.id + '&offset=' + offset + '&costs=' + costs + '#studies'}
+          suggestion={'How does the ' + split + ' split affect the ' + study.title.toLowerCase() + ' result?'}
+          evidence={study.title + ' · ' + (costs ? '10 bps per unit of absolute weight change' : 'Gross returns') +
+            '\nAnnualized Sharpe before ' + split + ' · ' + fmt(before.sharpe) + ' (' + before.days + ' days)' +
+            '\nFrom ' + split + ' through ' + data.last + ' · ' + fmt(after.sharpe) + ' (' + after.days + ' days)'}/>
+      </div>
       <StudyExercise study={study} />
       <details className="mt-5 border-t pt-4 text-sm">
         <summary className="cursor-pointer font-medium">Method, paper and source files · {data.first} to {data.last}</summary>

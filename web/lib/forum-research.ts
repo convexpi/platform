@@ -15,6 +15,7 @@ const studies = [
   ['three-paper-checks.ipynb', 'Three paper checks you can run offline'],
 ]
 export const catalog: Research[] = [
+  { path: '/research', title: 'Research library experiments', kind: 'Collection' },
   ...studies.map(([slug, title]) => ({ path: '/research/' + slug, title, kind: slug.endsWith('ipynb') ? 'Notebook' : 'Study' })),
   ...articles.map(a => ({ path: '/blog/' + a.slug, title: a.title, kind: a.paper ? 'Paper guide' : 'Article' })),
   ...studyNames.map(id => ({ path: '/replications/' + id, title: paperFor(id)!.question, kind: 'Replication' })),

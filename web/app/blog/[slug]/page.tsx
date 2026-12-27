@@ -39,7 +39,9 @@ export default async function Post(props: Props) {
         ConvexPi · <time dateTime={issue.date}>{issue.label}</time>
       </p>
     </header>
-    <ResearchActions path={'/blog/' + post.slug} />
+    <ResearchActions path={'/blog/' + post.slug}
+      evidence={post.paper ? [post.paper.title, post.paper.authors, post.paper.publication].join(' · ') : post.title}
+      suggestion={post.paper ? 'Which assumption matters most for interpreting the paper’s result?' : undefined}/>
     {post.paper && <aside aria-label="Original paper" className="border-l-2 border-teal-700 pl-4 mt-6 text-sm leading-relaxed">
       <p className="text-muted-foreground">{post.paper.publication}</p>
       <a href={post.paper.url} className="block mt-1 font-semibold underline underline-offset-4 hover:text-teal-800">
@@ -55,7 +57,7 @@ export default async function Post(props: Props) {
     {post.sections.map(({ heading, paragraphs }, i) => <div key={heading}>
       <h2 className="mt-9 mb-4 text-3xl sm:text-4xl font-serif">{heading}</h2>
       {paragraphs.map(p => <p key={p} className="mb-5 leading-8 sm:text-lg sm:leading-8">{p}</p>)}
-      {i === 0 && post.figure && <div className="my-8"><Figure kind={post.figure} /></div>}
+      {i === 0 && post.figure && <div className="my-8"><Figure kind={post.figure} source={'/blog/' + post.slug}/></div>}
     </div>)}
     <aside className="my-10 bg-brand-navy rounded-xl px-6 py-7 text-white">
       <h2 className="font-serif text-3xl">Try it yourself</h2>

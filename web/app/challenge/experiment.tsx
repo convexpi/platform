@@ -1,6 +1,7 @@
 'use client'
 
 import Link from 'next/link'
+import { AskResearch } from '@/components/forum/ask-research'
 import { useState } from 'react'
 import { Check, Copy } from 'lucide-react'
 import type { WindowChallenge } from '@/lib/window-challenge'
@@ -82,6 +83,9 @@ export function Experiment({ run }: { run: WindowChallenge }) {
         <h3 className="mt-5 mb-1 font-serif text-2xl">What would you check next?</h3>
         <p className="text-sm leading-relaxed text-muted-foreground">Bring the numbers to the team and add your interpretation. You choose whether to join and publish.</p>
         <div className="flex items-center gap-4 flex-wrap mt-4">
+          <AskResearch path={'/replications/' + run.id} label="Ask about these results"
+            suggestion="Why does dropping both years have a different effect from dropping each one separately?"
+            evidence={run.evidence}/>
           <Link href={'/teams?study=' + run.id + '&check=years'} className="px-4 py-2.5 rounded-lg text-sm bg-brand-navy text-white">Prepare a team finding →</Link>
           <button type="button" className={link + ' inline-flex gap-1 items-center'} onClick={async()=>{
             try { await navigator.clipboard.writeText(window.location.origin + path); setCopied('done') }

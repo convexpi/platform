@@ -24,7 +24,8 @@ async function researchList(db: Database, q: string) {
     if (rows.error) throw rows.error
     for (const p of rows.data) papers.push({ path: '/papers/' + p.id, title: p.title, kind: 'Paper' })
   }
-  const ranked = [...catalog, ...papers].filter(r => (r.title + ' ' + r.kind).toLowerCase().includes(q.toLowerCase()))
+  // The library hosts several experiments. Only individual items have a vote target.
+  const ranked = [...catalog, ...papers].filter(r => r.kind !== 'Collection' && (r.title + ' ' + r.kind).toLowerCase().includes(q.toLowerCase()))
     .map(r => ({ ...r, score: Number(scores.get(r.path)?.score ?? 0), votes: Number(scores.get(r.path)?.votes ?? 0) }))
     .sort((a, b) => b.score - a.score || b.votes - a.votes)
   return ranked

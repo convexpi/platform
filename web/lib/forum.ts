@@ -43,10 +43,16 @@ export function validForumReturn(path: string) {
   if (path === '/forum') return true
   if (!path.startsWith('/forum?') || path.length > 640 || /[\s\\#]/.test(path)) return false
   const params = [...new URLSearchParams(path.slice(7))]
+  if (params.length === 2) {
+    const [[key, subject], [draft, id]] = params
+    return key === 'research' && draft === 'draft' && isId(id) &&
+      (subject === '/research' || /^\/(research|replications|papers|blog)\/[\w-]+$/.test(subject)) &&
+      path === discussion(subject) + '&draft=' + id
+  }
   if (params.length !== 1) return false
   const [key, value] = params[0]
   if (key === 'thread') return isId(value)
   if (key === 'room' || key === 'area') return isArea(value)
-  if (key === 'research') return /^\/(research|replications|papers|blog)\/[\w.-]+$/.test(value)
+  if (key === 'research') return value === '/research' || /^\/(research|replications|papers|blog)\/[\w.-]+$/.test(value)
   return key === 'view' && (value === 'research' || value === 'following')
 }

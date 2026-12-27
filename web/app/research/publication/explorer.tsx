@@ -1,5 +1,6 @@
 'use client'
 
+import { AskResearch } from '@/components/forum/ask-research'
 import { useState } from 'react'
 import Link from 'next/link'
 import { notes } from '@/lib/replication-notes'
@@ -50,6 +51,14 @@ export function PublicationExplorer({ initial }: { initial: PublicationOptions }
       </div>
     </section>
 
+    <div className="mt-4">
+      <AskResearch label="Ask about this comparison" path="/research/publication" view={publicationLink(options)}
+        suggestion={'What explains the change in Sharpe over these ' + years + '-year windows?'}
+        evidence={years + ' years before and after publication · Publication year excluded · ' +
+          (fixed ? 'Same strategies at every horizon' : 'All eligible strategies at this horizon') +
+          '\nLower gross Sharpe for ' + lower + ' of ' + rows.length + ' strategies · Median change ' +
+          (median === null ? 'unavailable' : signed(median)) + ' · ' + positive + ' had a positive average return afterward'}/>
+    </div>
     <section className="mt-8" aria-labelledby="changes">
       <div className="flex flex-wrap items-baseline justify-between gap-3">
         <h2 id="changes" className="font-serif text-3xl">Change in annualized gross Sharpe</h2>

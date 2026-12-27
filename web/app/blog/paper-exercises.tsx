@@ -1,14 +1,15 @@
 'use client'
 
-import { useState } from 'react'
+import { AskResearch } from '@/components/forum/ask-research'
+import { useSharedChoice } from '@/components/forum/use-shared-choice'
 import { fits } from '@/lib/earnings-clock'
 
 const number = (n: number) => Number(n.toFixed(1)).toString()
 const panel = 'rounded-xl border bg-card p-5 sm:p-7'
 const instruction = 'mt-4 text-sm leading-relaxed text-muted-foreground'
 
-export function DiscoveryBound() {
-  const [passing, setPassing] = useState(20)
+export function DiscoveryBound({source}: {source?: string}) {
+  const [passing, setPassing] = useSharedChoice('passing',20,Array.from({length:46},(_,i)=>i+5))
   const bound = Math.min(100, 100 * 5 / passing)
   return <section className={panel} aria-labelledby="discovery-title">
     <h2 id="discovery-title" className="font-serif text-3xl">Change the success rate</h2>
@@ -29,11 +30,14 @@ export function DiscoveryBound() {
       </div>
     </div>
     <p className={instruction}>The 50 is the expected number of hits if every signal were null. The bar shows a statistical bound. It cannot identify which signals are false.</p>
+    {source && <div className="mt-4"><AskResearch path={source} label="Ask about this bound" view={source + '?passing=' + passing + '#discovery-title'}
+      suggestion="How does the success rate affect the false discovery bound?"
+      evidence={'Hypothetical search · 1,000 signals · 5% threshold · ' + passing + '% pass · Upper bound ' + number(bound) + '%'}/></div>}
   </section>
 }
 
-export function ReversalClock() {
-  const [size, setSize] = useState(100)
+export function ReversalClock({source}: {source?: string}) {
+  const [size, setSize] = useSharedChoice('size',100,Array.from({length:20},(_,i)=>(i+1)*10))
   return <section aria-labelledby="clock-title" className={panel}>
     <h2 id="clock-title" className="font-serif text-3xl">How much happens on day one?</h2>
     <p className={instruction}>Give both paths the same eventual reversal in absolute terms. One basis point is 0.01 percentage points.</p>
@@ -54,11 +58,15 @@ export function ReversalClock() {
         </div>)}
     </div>
     <p className={instruction}>The authors report the first-day shares. The basis point amounts are illustrations. The pale part of each bar is the share still to come.</p>
+    {source && <div className="mt-4"><AskResearch path={source} label="Ask about this reversal" view={source + '?size=' + size + '#clock-title'}
+      suggestion="Why does the first-day share differ by the sign of the shock?"
+      evidence={'Illustration · Total reversal ' + size + ' bp · First day after negative shock +' + number(.29*size) +
+        ' bp · After positive shock −' + number(.04*size) + ' bp'}/></div>}
   </section>
 }
 
-export function EarningsFit() {
-  const [surprise, setSurprise] = useState(true)
+export function EarningsFit({source}: {source?: string}) {
+  const [surprise, setSurprise] = useSharedChoice('surprise',true,[true,false])
   // Table 7, columns 1 and 3 or 2 and 4. Keep the control identical across the pair.
   const [base, rules] = fits.filter(row => row.surprise === surprise).map(row => row.fit)
   return <section aria-labelledby="earnings-title" className={panel}>
@@ -79,5 +87,9 @@ export function EarningsFit() {
       <p className="mt-5 text-base font-medium">Gain of {(rules - base).toFixed(1)} percentage points</p>
       <p className={instruction}>Koijen and Levy, Table 7, columns {surprise ? '2 and 4' : '1 and 3'}. Both regressions use the same 817 observations.</p>
     </div>
+    {source && <div className="mt-4"><AskResearch path={source} label="Ask about this regression" view={source + '?surprise=' + surprise + '#earnings-title'}
+      suggestion="What does the rulebook add to these regressions?"
+      evidence={'Table 7 · ' + (surprise ? 'With earnings surprise' : 'Without earnings surprise') +
+        ' · R² from ' + base + '% to ' + rules + '% · 817 observations'}/></div>}
   </section>
 }

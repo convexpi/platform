@@ -1,6 +1,7 @@
 'use client'
 
-import { useState } from 'react'
+import { AskResearch } from '@/components/forum/ask-research'
+import { useSharedChoice } from '@/components/forum/use-shared-choice'
 import snapshot from '@/public/research/attempts.json'
 import { selectionHurdle } from '@/lib/lab-scoring'
 
@@ -9,7 +10,7 @@ const sets = groups[0][1].length
 const maxAttempts = groups[0][1][0].length
 
 export function AttemptStudy() {
-  const [count, setCount] = useState(maxAttempts)
+  const [count, setCount] = useSharedChoice('attempts',maxAttempts,Array.from({length:maxAttempts},(_,i)=>i+1))
   const deduction = selectionHurdle(count, snapshot.days)
   const rows = groups.map(([name, scores]) => {
     const gain = scores.reduce((sum, set) =>
@@ -53,6 +54,12 @@ export function AttemptStudy() {
         A copy gives you no new chance to find a lucky winner. The experimental deduction assumes independent
         attempts, so it can overcorrect for similar strategies. All sets share one market. A different market can change the result.
       </p>
+      <div className="mt-4">
+        <AskResearch path="/research" label="Ask about these attempts" view={'/research?attempts=' + count + '#attempts'}
+          suggestion="How should the deduction change when the attempts are similar?"
+          evidence={'Synthetic market · ' + count + ' attempts per set · Mean Sharpe gain across ' + sets + ' sets\n' +
+            rows.map(r => r.name + ' ' + r.gain.toFixed(3)).join(' · ') + '\nExperimental deduction ' + deduction.toFixed(3)}/>
+      </div>
       <details className="mt-4 text-sm">
         <summary className="cursor-pointer font-medium">Reproduce the calculation in Python</summary>
         <p className="my-3 leading-relaxed">

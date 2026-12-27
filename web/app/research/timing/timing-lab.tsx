@@ -1,5 +1,7 @@
 'use client'
 
+import { AskResearch } from '@/components/forum/ask-research'
+import { useSharedChoice } from '@/components/forum/use-shared-choice'
 import { downloadFile } from './download'
 import { useState } from 'react'
 import { dailyCsv, runComparison, type Comparison } from '@/lib/timing-lab'
@@ -13,7 +15,7 @@ const dates = [
 ]
 
 function Evidence({ result }: { result: Comparison }) {
-  const [selected, select] = useState('2000-05-01')
+  const [selected, select] = useSharedChoice('session','2000-05-01',dates.map(([d])=>d))
   const day = result.days.find(d => d.date === selected)!
   return (
     <section className="mt-8" aria-labelledby="compare">
@@ -66,6 +68,12 @@ function Evidence({ result }: { result: Comparison }) {
           onClick={() => downloadFile('industry-timing-v1.csv', dailyCsv(result))}>
           Download daily comparisons (CSV)
         </button>
+      </div>
+      <div className="mt-4">
+        <AskResearch label="Ask about this session" path="/research/timing" view={'/research/timing?session=' + day.date}
+          suggestion={'How does the trading rule affect the portfolio on ' + day.date + '?'}
+          evidence={'Run both rules and inspect ' + day.date + '.\n' + (['monthly','session'] as const).map(key =>
+            labels[key] + ' · Signal ' + day[key].signal + ' · Daily return ' + (day[key].value * 100).toFixed(4) + '%').join('\n')}/>
       </div>
     </section>
   )

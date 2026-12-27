@@ -3,7 +3,7 @@ import { notFound } from 'next/navigation'
 import { ArrowUpRight, Check, Code2, Hash, MessageCircle, Search } from 'lucide-react'
 import { createClient } from '@/lib/supabase/server'
 import { isAdmin, tryCreateAdminClient } from '@/lib/supabase/admin'
-import { areaKeys, areas, discussion, type Entry } from '@/lib/forum'
+import { areaKeys, areas, discussion, isId, type Entry } from '@/lib/forum'
 import { Composer, Controls, FollowQuestion, Voting } from '@/components/forum/interactions'
 import { Byline, Message } from '@/components/forum/message'
 import { CommunityChallenge } from '@/components/forum/challenge'
@@ -11,6 +11,7 @@ import { Room } from '@/components/forum/room'
 import { outcomes } from '@/lib/replication-review'
 import { ReviewSummary } from '@/components/forum/review-counts'
 import { BaselineCheck } from '@/components/forum/baseline'
+import { ResumeQuestion } from '@/components/forum/ask-research'
 import { Recognition } from '@/components/forum/recognition'
 import { reputations } from '@/lib/recognition'
 import { weeklyChallenge } from '@/lib/community-challenge'
@@ -127,12 +128,13 @@ export default async function ForumPage({ searchParams }: { searchParams: Promis
           <Room key={room} area={room} viewer={viewer} admin={admin} />
         </>}
         {thread && <Link className={link + ' text-sm inline-block mb-4'} href={subject ? discussion(subject.path) : '/forum'}>← All questions</Link>}
+        {questions && subject && isId(raw.draft) && <ResumeQuestion key={raw.draft} path={subject.path} token={raw.draft}/>}
         {subject && <section className="rounded-lg p-5 bg-brand-navy text-white mb-5">
           <span className={eyebrow + ' text-[#edd097]'}>{subject.kind} · Research discussion</span>
           <h2 className="font-serif text-3xl my-3">{subject.title}</h2>
           <div className="flex items-center flex-wrap gap-4">
             {subject.kind === 'Replication' && <Link className="text-sm text-[#edd097]" href={'/teams?study=' + subject.path.split('/').pop()}>Team workspace →</Link>}
-            {vote(subject.path, result.subjectScore, 'this research')}
+            {subject.kind !== 'Collection' && vote(subject.path, result.subjectScore, 'this research')}
             <a className="text-sm hover:underline" href={subject.path}>{subject.kind === 'Notebook' ? 'Download notebook' : 'Open research'} ↗</a>
           </div>
         </section>}

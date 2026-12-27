@@ -32,7 +32,7 @@ function AnnualBars() {
   </figure>
 }
 
-export function Figure({ kind, preview = false }: { kind: Article['figure']; preview?: boolean }) {
+export function Figure({ kind, preview = false, source }: { kind: Article['figure']; preview?: boolean; source?: string }) {
   if (kind === 'discoveries' && preview) return <figure className="rounded-xl bg-brand-navy p-6 sm:p-8 text-white">
     <figcaption className="flex flex-wrap items-baseline justify-between gap-2">
       <span className="font-serif text-3xl">200 signals pass</span>
@@ -44,12 +44,12 @@ export function Figure({ kind, preview = false }: { kind: Article['figure']; pre
     </div>
     <p className="text-sm leading-relaxed text-slate-200"><span className="text-orange-200 font-semibold">50 expected by chance</span> if all 1,000 signals were null. Each dot represents one passing test.</p>
   </figure>
-  if (kind === 'discoveries') return <DiscoveryBound />
-  if (kind === 'reversals') return preview ? null : <ReversalClock />
-  if (kind === 'earnings') return preview ? null : <EarningsFit />
+  if (kind === 'discoveries') return <DiscoveryBound source={source} />
+  if (kind === 'reversals') return preview ? null : <ReversalClock source={source} />
+  if (kind === 'earnings') return preview ? null : <EarningsFit source={source} />
   if (kind === 'value') return preview ? <AnnualBars /> : <>
     <p className="mb-3 text-sm font-medium text-teal-800">Book-to-market · January 2010 through December 2025</p>
-    <YearTest years={years} name="value-2010-2025" periods={252} end="2025-12-31" />
+    <YearTest source={source} years={years} name="value-2010-2025" periods={252} end="2025-12-31" />
   </>
   if (kind === 'attempts') return <figure className="rounded-xl border bg-card p-5 sm:p-7">
     <figcaption className="text-sm font-medium mb-5">Mean Sharpe gain from choosing the best of five</figcaption>

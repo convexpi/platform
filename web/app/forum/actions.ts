@@ -38,7 +38,10 @@ export async function participate(cmd: Command): Promise<Result> {
       const { data } = await db.from('forum_entries').select('kind,author_id').eq('id', entry_id).maybeSingle()
       if (!data || data.kind === 'chat') return missing
       if (data.author_id === uid) return { error: 'You can’t vote on your own post.' }
-    } else if (!await resolveResearch(db, target)) return invalid
+    } else {
+      const item = await resolveResearch(db, target)
+      if (!item || item.kind === 'Collection') return invalid
+    }
     const votes = db.from('forum_votes')
     const { error } = value === 0
       ? await votes.delete().eq('target', target).eq('user_id', uid)
@@ -128,13 +131,16 @@ export async function participate(cmd: Command): Promise<Result> {
 // Static study pages can fetch the tally after hydration without caching a reader's vote.
 export async function researchTally(path: string) {
   const db = tryCreateAdminClient()
-  if (!db || !text(path, 512) || !await resolveResearch(db, path)) return null
+  if (!db || !text(path, 512)) return null
+  const item = await resolveResearch(db, path)
+  if (!item) return null
   const { data: { user } } = await (await createClient()).auth.getUser()
   const [score, mine, questions] = await Promise.all([
     db.from('forum_scores').select('score').eq('target', path).maybeSingle(),
     user ? db.from('forum_votes').select('value').eq('user_id', user.id).eq('target', path).maybeSingle() : { data: null, error: null },
-    db.from('forum_entries').select('id', { count: 'exact', head: true }).eq('subject', path),
+    db.from('forum_entries').select('id,title', { count: 'exact' }).eq('subject', path).eq('kind','question')
+      .order('created_at', {ascending:false}).limit(3),
   ])
   if (score.error || mine.error || questions.error) return null
-  return { score: score.data?.score ?? 0, mine: mine.data?.value ?? 0, signedIn: !!user, questions: questions.count ?? 0 }
+  return { score: score.data?.score ?? 0, mine: mine.data?.value ?? 0, signedIn: !!user, questions: questions.count ?? 0, recent: questions.data, item }
 }

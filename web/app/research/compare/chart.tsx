@@ -1,14 +1,15 @@
 'use client'
 
-import { useState } from 'react'
+import { AskResearch } from '@/components/forum/ask-research'
+import { useSharedChoice } from '@/components/forum/use-shared-choice'
 import type { compare } from '@/lib/compare-returns'
 
 const fmt = (v: number | null) => v == null ? '—' : v.toFixed(2)
 
-export function Chart({ points, left, right }: {
-  points: ReturnType<typeof compare>['rolling']; left: string; right: string
+export function Chart({ points, left, right, view, summary }: {
+  points: ReturnType<typeof compare>['rolling']; left: string; right: string; view: string; summary: string
 }) {
-  const [cursor, setCursor] = useState(points.length - 1)
+  const [cursor, setCursor] = useSharedChoice('cursor', points.length - 1, points.map((_, i) => i))
   const point = points[cursor]
   const values = points.flatMap(p => [p.a ?? 0, p.b ?? 0])
   const max = Math.max(1, Math.ceil(Math.max(...values)))
@@ -20,7 +21,7 @@ export function Chart({ points, left, right }: {
       `${i && points[i - 1][key] !== null ? 'L' : 'M'}${x(i).toFixed(2)},${y(p[key]).toFixed(2)}`).join(' ')
   }
 
-  return <figure className="border-t pt-5 mt-5">
+  return <figure id="rolling" className="border-t pt-5 mt-5 scroll-mt-24">
     <figcaption>
       <h2 className="text-xl font-serif">How stable was the spread?</h2>
       <p className="text-xs text-muted-foreground mt-1">Annualized gross Sharpe over the trailing 36 months. Move along the chart or use the slider to inspect a window.</p>
@@ -55,6 +56,12 @@ export function Chart({ points, left, right }: {
     <input type="range" min={0} max={points.length - 1} value={cursor} onChange={e => setCursor(Number(e.target.value))}
       aria-label="Rolling window end" aria-valuetext={`${point.month}, A ${fmt(point.a)}, B ${fmt(point.b)}`}
       className="block mt-2 w-full accent-teal-800 cursor-pointer" />
+    <div className="mt-4">
+      <AskResearch label="Ask about this window" path="/research/compare" view={view + '&cursor=' + cursor + '#rolling'}
+        suggestion={'How should I interpret the 36-month window ending ' + point.month + '?'}
+        evidence={'36-month gross Sharpe through ' + point.month + '\n' + left + ' ' + fmt(point.a) + ' · ' + right + ' ' + fmt(point.b) +
+          '\nFull comparison · ' + summary}/>
+    </div>
     <details className="mt-3 text-xs">
       <summary className="cursor-pointer underline underline-offset-4">Monthly rolling Sharpe values</summary>
       <div className="max-h-56 overflow-auto mt-2" tabIndex={0}>

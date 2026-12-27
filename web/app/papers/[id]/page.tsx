@@ -205,7 +205,10 @@ export default async function PaperPage({ params }: Props) {
           )}
         </div>
       </header>
-    <ResearchActions path={'/papers/' + id} />
+      <ResearchActions path={'/papers/' + id}
+        evidence={[entry.title, [authorStr, entry.journal, entry.year].filter(Boolean).join(' · '),
+          entry.doi ? 'DOI ' + entry.doi : entry.arxiv_id ? 'arXiv ' + entry.arxiv_id : null].filter(Boolean).join('\n').slice(0,900)}
+        suggestion="Which assumption would you test first when replicating this paper?"/>
 
       {/* Wiki action bar — community editing via GitHub */}
       {wiki && (

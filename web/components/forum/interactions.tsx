@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation'
 import { Bell, Check, ChevronDown, ChevronUp, Flag, MessageCircle, Plus, Trash2 } from 'lucide-react'
 import { discussion, forumReturn, areas, areaKeys, type Area, type Command, type Vote } from '@/lib/forum'
 import { outcomes, isOutcome } from '@/lib/replication-review'
+import { AskResearch } from './ask-research'
 import { participate, researchTally } from '@/app/forum/actions'
 
 export const primary = 'inline-flex items-center gap-2 text-sm font-medium bg-brand-navy text-white hover:bg-teal-900 px-4 py-2.5 rounded-md disabled:opacity-60'
@@ -47,7 +48,7 @@ export function Voting({ target, initial, login, own = false, label, answer }: {
   </div>
 }
 
-export function ResearchActions({ path }: { path: string }) {
+export function ResearchActions({ path, evidence, suggestion }: { path: string; evidence?: string; suggestion?: string }) {
   const [data, setData] = useState<Awaited<ReturnType<typeof researchTally>>>(null)
   useEffect(() => {
     let active = true
@@ -57,6 +58,8 @@ export function ResearchActions({ path }: { path: string }) {
   const href = discussion(path)
   return <div className="flex items-center flex-wrap gap-x-4 gap-y-2 my-5 text-sm">
     {data && <Voting target={path} label="this research" initial={data} login={data.signedIn ? null : href} />}
+    <AskResearch path={path} evidence={evidence} suggestion={suggestion}
+      label={path.startsWith('/papers/') ? 'Ask about this paper' : path.startsWith('/replications/') ? 'Ask about this result' : 'Ask a question'}/>
     <Link href={href} className="inline-flex items-center gap-1.5 font-medium text-teal-800 hover:underline">
       <MessageCircle size={16} /> Discuss this research{data?.questions ? ' (' + data.questions + ')' : ''}</Link>
     <Link href="/forum?room=research" className="text-muted-foreground hover:underline">Join research chat →</Link>

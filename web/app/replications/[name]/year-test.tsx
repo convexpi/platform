@@ -1,16 +1,18 @@
 'use client'
 
-import { useState } from 'react'
+import { AskResearch } from '@/components/forum/ask-research'
+import { useSharedChoice } from '@/components/forum/use-shared-choice'
 import { sensitivity, type Year } from '@/lib/replication-sensitivity'
 
 const fmt = (x: number | null) => x === null ? '—' : x.toFixed(3)
 const pct = (x: number) => (x * 100).toFixed(1) + '%'
 
-export function YearTest({ years, periods, name, end }: {
-  years: Year[]; periods: number; name: string; end: string
+export function YearTest({ years, periods, name, end, source }: {
+  years: Year[]; periods: number; name: string; end: string; source?: string
 }) {
   const { full, trials, largest, low, high } = sensitivity(years, periods)
-  const [omitted, setOmitted] = useState(largest.year)
+  const path = source ?? '/replications/' + name
+  const [omitted, setOmitted] = useSharedChoice('omit', largest.year, years.map(y=>y.year))
   const active = trials.find(t => t.year === omitted)!
   const partial = end.slice(5, 7) !== '12' || (periods === 252 && Number(end.slice(8)) < 28)
   const label = (year: number) => String(year) + (partial && year === years.at(-1)!.year ? ' (partial)' : '')
@@ -79,6 +81,13 @@ export function YearTest({ years, periods, name, end }: {
       <button type="button" onClick={() => setOmitted(years[0].year)}>Start the next January</button>
       <button type="button" onClick={() => setOmitted(largest.year)}>Largest change</button>
       <a download={name + '-years.csv'} href={'data:text/csv;charset=utf-8,' + encodeURIComponent(csv)}>Annual CSV</a>
+    </div>
+    <div className="mt-4">
+      <AskResearch label="Ask about this year" path={path} view={path + '?omit=' + omitted + '#robustness'}
+        suggestion={'How sensitive is this result to including ' + omitted + '?'}
+        evidence={'Omit ' + label(omitted) + ' · Gross return ' + pct(active.compounded) +
+          '\nAnnualized gross Sharpe ' + fmt(full.score) + ' with all years, ' + fmt(active.score) + ' without ' + omitted +
+          '\n' + active.count + (periods === 252 ? ' daily' : ' monthly') + ' returns left · Sample through ' + end}/>
     </div>
     <details className="mt-5 border-t pt-4 text-sm">
       <summary className="cursor-pointer font-medium">All yearly results and calculation</summary>

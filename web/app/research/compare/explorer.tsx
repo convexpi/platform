@@ -72,7 +72,9 @@ export function Explorer({ initial }: { initial: Pair }) {
           {' '}A returned {pct(gap.x)} and B returned {pct(gap.y)}, a difference of {(Math.abs(gap.x - gap.y) * 100).toFixed(2)} percentage points.
         </p>
       </div>
-      <Chart key={link} points={rolling} left={notes[a].label} right={notes[b].label} />
+      <Chart key={link} view={link} points={rolling} left={notes[a].label} right={notes[b].label}
+        summary={rows[0].month + ' to ' + rows.at(-1)!.month + ' · Correlation ' + fmt(correlation) +
+          ' · Opposite signs in ' + opposite + ' of ' + rows.length + ' months'}/>
       <div className="flex flex-wrap gap-4 items-center mt-5 text-sm">
         <a className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-brand-navy text-white" download="comparison.csv"
           href={'data:text/csv;charset=utf-8,' + encodeURIComponent(csv)}><Download size={16} /> Monthly CSV</a>

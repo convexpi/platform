@@ -65,7 +65,10 @@ export default async function ReplicationStudy({ params }: Props) {
       </div>
     </header>
     <Link className="text-sm font-semibold text-teal-800 hover:underline" href={'/teams?study=' + name}>Join the replication team →</Link>
-    <ResearchActions path={'/replications/' + name} />
+    <ResearchActions path={'/replications/' + name} suggestion={note.question}
+      evidence={note.label + ' · ' + paper.authors + ' (' + row.pub_year + ')\nAnnualized gross Sharpe from ' +
+        row.pub_year + ' · Saved benchmark ' + number(row.oos_sharpe) + ' · Notebook rerun ' + number(run.sharpe) +
+        '\n' + run.first + ' to ' + run.last + ' · ' + row.frequency + ' returns'}/>
 
     <section className="my-8 rounded-xl border bg-card overflow-hidden" aria-label="Gross Sharpe comparison">
       <div className="px-5 py-3 bg-brand-navy text-white flex flex-wrap gap-x-4 gap-y-1 justify-between text-xs">

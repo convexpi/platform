@@ -97,7 +97,8 @@ export default async function FactorPage({ params }: { params: Promise<{ factor:
         </div>
         <h1 className="text-4xl font-serif mb-3">{factor.name}</h1>
         <p className="text-xl text-muted-foreground leading-relaxed">{factor.tagline}</p>
-    <ResearchActions path={'/research/' + slug} />
+    <ResearchActions path={'/research/' + slug} evidence={factor.name + ' · ' + factor.tagline}
+          suggestion={'What would be a useful robustness check for ' + factor.name + '?'}/>
 
         {/* Also known as */}
         {factor.alsoKnownAs.length > 0 && (
