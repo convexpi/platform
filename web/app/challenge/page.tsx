@@ -4,7 +4,9 @@ import { weeklyChallenge } from '@/lib/community-challenge'
 import { paperFor, studyNames } from '@/lib/replication-citations'
 import { notes } from '@/lib/replication-notes'
 import { windowChallenge } from '@/lib/window-challenge'
-import { discussion } from '@/lib/forum'
+import { Suspense } from 'react'
+import { StudyPicker } from './study-picker'
+import { StudyDiscussion } from './discussion'
 import { deskDate } from '@/lib/research-desk'
 import { Experiment } from './experiment'
 
@@ -23,15 +25,15 @@ export default async function Challenge({ searchParams }: { searchParams: Promis
   return <main className="mx-auto max-w-6xl px-4 sm:px-7 py-8 md:py-11">
     <div className="flex flex-wrap gap-4 items-center justify-between mb-6">
       <Link href="/challenge" className={link}>{weekly.id === id ? 'Weekly challenge · ' + deskDate(weekly.weekOf) : '← This week’s challenge'}</Link>
-      <form action="/challenge" className="flex items-center gap-3 max-w-full min-w-0">
-        <select key={id} name="study" className="py-2 pl-3 pr-6 border rounded-lg bg-card text-sm min-w-0" defaultValue={id} aria-label="Choose a study">
-          {studyNames.map(name => <option key={name} value={name}>{notes[name].label}</option>)}
-        </select>
-        <button className={link}>Open</button>
-      </form>
+      <StudyPicker id={id}/>
     </div>
     <div className="grid lg:grid-cols-[minmax(0,1fr)_302px] gap-6 items-start">
-      <Experiment key={id} run={exercise}/>
+      <div className="min-w-0">
+        <Experiment key={id} run={exercise}/>
+        <section id="discussion" className="bg-card border rounded-xl p-5 sm:p-8 mt-6 scroll-mt-20">
+          <Suspense key={id} fallback={<p>Loading discussion…</p>}><StudyDiscussion id={id}/></Suspense>
+        </section>
+      </div>
       <aside className="grid gap-5 min-w-0">
         <section className="p-5 rounded-xl border bg-card">
           <p className="text-xs text-teal-800 uppercase font-semibold tracking-widest">The study · {paper.authors}</p>
@@ -44,9 +46,10 @@ export default async function Challenge({ searchParams }: { searchParams: Promis
           </div>
         </section>
         <section className="border-l-2 border-brand-gold pl-4 text-sm">
-          <h2 className="font-semibold mb-2">A question for the team</h2>
-          <p className="leading-relaxed text-muted-foreground mb-3">{notes[id].question}</p>
-          <Link className={link} href={discussion(path)}>Study discussion →</Link>
+          <h2 className="font-semibold mb-2">Doing this together?</h2>
+          <p className="leading-relaxed text-muted-foreground mb-3">Bring a class or study group. Share a QR code and walk through the results in 15 minutes.</p>
+          <Link className={link} href={'/challenge/session?study=' + id}>Host a session →</Link>
+          <a className={link + ' block mt-2'} href="#discussion">Study discussion ↓</a>
         </section>
         <p className="text-xs leading-relaxed text-muted-foreground">A new study appears every Monday at 00:00 UTC. Use the study menu to try any of the {studyNames.length} replications.</p>
       </aside>

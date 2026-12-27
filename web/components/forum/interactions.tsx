@@ -82,8 +82,8 @@ export function FollowQuestion({ id, initial }: { id: string; initial: boolean }
   </div>
 }
 
-export function Composer({ parent, area, subject, signedIn, back, canReview }: {
-  parent?: string; area: Area; subject?: string; signedIn: boolean; back: string; canReview?: boolean
+export function Composer({ parent, area, subject, signedIn, back, canReview, initialTitle }: {
+  parent?: string; area: Area; subject?: string; signedIn: boolean; back: string; canReview?: boolean; initialTitle?: string
 }) {
   const [open, setOpen] = useState(!!parent)
   const [choice, setChoice] = useState('')
@@ -127,7 +127,7 @@ export function Composer({ parent, area, subject, signedIn, back, canReview }: {
       <select aria-label="Forum category" className={field} name="area" defaultValue={area}>
         {areaKeys.map(k => <option key={k} value={k}>{areas[k].label}</option>)}
       </select>
-      <input name="title" className={field} required minLength={8} maxLength={160} aria-label="Question title" placeholder="What would you like to know?" />
+      <input name="title" defaultValue={initialTitle} className={field} required minLength={8} maxLength={160} aria-label="Question title" placeholder="What would you like to know?" />
     </>}
     <textarea name="body" className={field} required rows={4} minLength={review ? 30 : 1} maxLength={4000} aria-label={review ? 'Review evidence' : parent ? 'Your answer' : 'Question details'}
       placeholder={review ? 'Describe your check in at least 30 characters.' : parent ? 'Explain your reasoning. Link to the paper, data or code when you can.' : 'Share context, what you tried and where you got stuck.'} />

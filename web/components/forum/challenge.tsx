@@ -12,6 +12,7 @@ export function CommunityChallenge({ selected }: { selected?: string }) {
     <h2 className="font-serif text-2xl leading-tight my-3">{item.question}</h2>
     <p className="text-sm text-muted-foreground leading-relaxed">Which year matters more? Make a prediction and check it against the saved returns.</p>
     <Link className="block mt-3 text-sm text-teal-800 font-semibold hover:underline" href={'/challenge?study='+item.id}>Try it in your browser →</Link>
+    <Link className="block mt-2 text-sm text-teal-800 font-medium hover:underline" href={'/challenge/session?study=' + item.id}>Host a 15-minute session →</Link>
     <details open={active} className="mt-3 text-sm">
       <summary className="cursor-pointer font-medium">Try a robustness check</summary>
       <p className="my-2 text-muted-foreground leading-relaxed">{item.test}</p>
