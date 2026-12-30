@@ -25,6 +25,7 @@ export type Entry = {
 }
 export type Research = { path: string; title: string; kind: string }
 export type Command =
+  | { type: 'weekly'; week: string; body: string }
   | { type: 'vote'; target: string; value: number }
   | { type: 'question'; area: Area; title: string; body: string; subject: string | null }
   | { type: 'answer'; parent: string; body: string; outcome?: Outcome }
@@ -51,6 +52,7 @@ export function validForumReturn(path: string) {
   }
   if (params.length !== 1) return false
   const [key, value] = params[0]
+  if (key === 'week') return /^\d{4}-\d{2}-\d{2}$/.test(value) && path === '/forum?week=' + value
   if (key === 'thread') return isId(value)
   if (key === 'room' || key === 'area') return isArea(value)
   if (key === 'research') return value === '/research' || /^\/(research|replications|papers|blog)\/[\w.-]+$/.test(value)

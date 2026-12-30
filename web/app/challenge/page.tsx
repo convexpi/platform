@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { weeklyChallenge } from '@/lib/community-challenge'
+import { weekHref } from '@/lib/weekly-question'
 import { paperFor, studyNames } from '@/lib/replication-citations'
 import { notes } from '@/lib/replication-notes'
 import { windowChallenge } from '@/lib/window-challenge'
@@ -38,6 +39,7 @@ export default async function Challenge({ searchParams }: { searchParams: Promis
         <section className="p-5 rounded-xl border bg-card">
           <p className="text-xs text-teal-800 uppercase font-semibold tracking-widest">The study · {paper.authors}</p>
           <h2 className="mt-2 mb-3 font-serif text-2xl leading-tight">{paper.question}</h2>
+          {weekly.id === id && <Link href={weekHref(weekly.weekOf)} className={link + ' block mb-3'}>Weekly discussion →</Link>}
           <p className="text-sm leading-relaxed text-muted-foreground">{notes[id].method}</p>
           <div className="grid mt-4 gap-3">
             <Link className={link} href={path}>Read the study →</Link>

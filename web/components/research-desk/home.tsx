@@ -6,6 +6,7 @@ import { prepareVisit, type Visit } from '@/lib/desk-briefing'
 import { forecastBoard, type Story, type Score } from '@/lib/research-desk'
 import panel from '@/public/research/comparison.json'
 import { weeklyChallenge } from '@/lib/community-challenge'
+import { WeeklyQuestionCard } from '@/components/forum/weekly-question'
 import { deskCommunity } from './community'
 import { Desk } from './desk'
 import { archivedBookmarks, publicPapers, publicProjects, readPreferences } from './reading-list'
@@ -119,6 +120,7 @@ export async function ResearchHome({ userId }: { userId: string }) {
   const keys = Object.keys(panel.returns)
   const pick = keys[Math.floor(Date.parse(today) / 86400000) % keys.length]
   return <Desk key={userId} userId={userId} preferences={preferences} today={today} items={items} factors={factors}
+    weeklyQuestion={<WeeklyQuestionCard now={now} compact />}
     chart={chart} month={panel.months.at(-1)!} board={board}
     daily={{ question: notes[pick].question, label: notes[pick].label, href: '/replications/' + pick }}
     weekly={{ id: weekly.id, label: notes[weekly.id].label }} partial={partial} visit={visit} community={community} />

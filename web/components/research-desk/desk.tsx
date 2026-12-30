@@ -18,6 +18,7 @@ import { Sparkline } from '@/components/sparkline'
 import { cumulative, deskDate, filterFeed, tabs, type Preferences, type FactorLine, type Standings, type Story, type Tab } from '@/lib/research-desk'
 
 type Props = {
+  weeklyQuestion?: React.ReactNode
   userId: string; preferences: Preferences | null; today: string; items: Story[]; factors: FactorLine[]; month: string
   weekly?: { id: string; label: string }; community?: DeskCommunity | null; visit?: DeskVisit | null; board: Standings | null; daily: { question: string; label: string; href: string }
   chart: { years: number; lower: number; count: number }[]; partial: boolean
@@ -123,7 +124,7 @@ function StudyChart({ chart }: Pick<Props, 'chart'>) {
   </figure>
 }
 
-export function Desk({ userId, preferences, community, weekly, visit, today, items, month, factors, board, daily, chart, partial }: Props) {
+export function Desk({ userId, preferences, community, weekly, weeklyQuestion, visit, today, items, month, factors, board, daily, chart, partial }: Props) {
   const [tab, setTab] = useState<Tab>('Latest')
   const [query, setQuery] = useState('')
   const [editing, setEditing] = useState(false)
@@ -179,6 +180,7 @@ export function Desk({ userId, preferences, community, weekly, visit, today, ite
       </div>
     </header>
     {visit && <Briefing key={visit.seen_at} userId={userId} visit={visit} items={items} topics={topics} board={board} />}
+    {tab === 'Latest' && !query && !editing && weeklyQuestion}
     {editing && <section className={card + ' mb-6'}>
       <h2 className="font-semibold">Follow topics</h2>
       <p className="text-sm mt-1 text-muted-foreground">Following combines your topics with projects from researchers you follow.

@@ -6,6 +6,7 @@ import { isArea, isId, type Command, type Vote } from '@/lib/forum'
 import { resolveResearch } from '@/lib/forum-research'
 import { isOutcome } from '@/lib/replication-review'
 import { RateLimiter } from '@/lib/rate-limit'
+import { questionForWeek } from '@/lib/weekly-question'
 
 const limiter = new RateLimiter({ maxRequests: 60 })
 const invalid = { error: 'Check the text and selected discussion, then try again.' }
@@ -13,7 +14,7 @@ const unavailable = { error: 'The community service is unavailable. Please try a
 const missing = { error: 'This discussion is no longer available. Refresh to see the latest posts.' }
 const denied = { error: 'You don’t have permission to make this change.' }
 
-type Result = { error?: string; id?: string; vote?: Vote }
+type Result = { error?: string; id?: string; vote?: Vote; existing?: string }
 
 function text(value: unknown, max: number, min = 1) {
   if (typeof value !== 'string') return null
@@ -51,11 +52,15 @@ export async function participate(cmd: Command): Promise<Result> {
     return total.error ? unavailable : { vote: { score: total.data?.score ?? 0, mine: value } }
   }
 
-  if (cmd.type === 'question' || cmd.type === 'answer' || cmd.type === 'chat') {
+  if (cmd.type === 'weekly' || cmd.type === 'question' || cmd.type === 'answer' || cmd.type === 'chat') {
     const body = text(cmd.body, cmd.type === 'chat' ? 800 : 4000)
     if (!body) return invalid
     const row: Record<string, string> = { kind: cmd.type, author_id: uid, body }
-    if (cmd.type === 'answer') {
+    if (cmd.type === 'weekly') {
+      const item = questionForWeek(cmd.week, new Date())
+      if (!item) return invalid
+      Object.assign(row, { id: item.thread, kind: 'question', area: 'research', subject: item.path, title: item.question })
+    } else if (cmd.type === 'answer') {
       if (!isId(cmd.parent)) return invalid
       const { data } = await db.from('forum_entries').select('area,author_id,replication_task').eq('id', cmd.parent).eq('kind', 'question').maybeSingle()
       if (!data) return missing
@@ -81,6 +86,7 @@ export async function participate(cmd: Command): Promise<Result> {
       }
     }
     const { data, error } = await db.from('forum_entries').insert(row).select('id').single()
+    if (error?.code === '23505' && cmd.type === 'weekly') return { existing: row.id }
     if (error?.code === '23505' && row.review_outcome)
       return { error: 'You already reviewed this result. Refresh to see your review.' }
     if (error?.message.includes('forum_rate_limit')) return { error: 'Please wait a minute before posting again.' }

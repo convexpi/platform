@@ -5,6 +5,7 @@ import { createClient } from '@/lib/supabase/server'
 import { Button } from '@/components/ui/button'
 import { ResearchHome } from '@/components/research-desk/home'
 import { HeroViz } from '@/components/hero-viz'
+import { WeeklyQuestionCard } from '@/components/forum/weekly-question'
 
 export const dynamic = 'force-dynamic'
 
@@ -70,7 +71,7 @@ export default async function Home() {
 
       {/* ── Hero ──────────────────────────────────────────────────────── */}
       <section className="border-b border-border">
-        <div className="container mx-auto px-4 py-20 lg:py-28">
+        <div className="container mx-auto px-4 py-12 lg:py-16">
           <div className="grid lg:grid-cols-[1fr_480px] gap-16 items-center">
             <div className="flex flex-col gap-7 max-w-2xl">
               <p className="text-xs font-semibold tracking-[0.2em] text-[#C9A34E] uppercase">
@@ -107,7 +108,7 @@ export default async function Home() {
                   </Button>
                 </Link>
               </div>
-              <p className="text-sm text-muted-foreground">
+              <p className="text-sm text-muted-foreground [&>a]:inline-block">
                 <Link href="/challenge" className="font-medium text-teal-800 hover:underline">Try the weekly challenge →</Link>
                 <span className="mx-2">·</span>
                 <Link href="/forum" className="font-medium text-teal-800 hover:underline">Ask the community →</Link>
@@ -128,6 +129,8 @@ export default async function Home() {
           </div>
         </div>
       </section>
+
+      <WeeklyQuestionCard now={new Date()} />
 
       {/* ── Three pathways ────────────────────────────────────────────── */}
       <section className="border-b border-border bg-secondary/40">

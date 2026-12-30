@@ -3,7 +3,11 @@ import { notFound } from 'next/navigation'
 import { ArrowUpRight, Check, Code2, Hash, MessageCircle, Search } from 'lucide-react'
 import { createClient } from '@/lib/supabase/server'
 import { isAdmin, tryCreateAdminClient } from '@/lib/supabase/admin'
-import { areaKeys, areas, discussion, isId, type Entry } from '@/lib/forum'
+import { areaKeys, areas, discussion, forumReturn, isId, type Entry } from '@/lib/forum'
+import { WeeklyEvidence } from '@/components/forum/weekly-question'
+import { WeeklyOpening } from '@/components/forum/weekly-opening'
+import { questionForThread, questionForWeek, weekHref, type WeeklyQuestion } from '@/lib/weekly-question'
+import { deskDate } from '@/lib/research-desk'
 import { Composer, Controls, FollowQuestion, Voting } from '@/components/forum/interactions'
 import { Byline, Message } from '@/components/forum/message'
 import { CommunityChallenge } from '@/components/forum/challenge'
@@ -15,7 +19,6 @@ import { ResumeQuestion } from '@/components/forum/ask-research'
 import { Recognition } from '@/components/forum/recognition'
 import { reputations } from '@/lib/recognition'
 import { weeklyChallenge } from '@/lib/community-challenge'
-import { notes } from '@/lib/replication-notes'
 import { loadForum } from './data'
 
 export const metadata = {
@@ -27,18 +30,53 @@ const eyebrow = 'text-[11px] font-semibold tracking-[0.13em] uppercase'
 const nav = 'pb-3 border-b-2 border-transparent aria-[current=page]:border-[#b3842f] aria-[current=page]:text-foreground text-muted-foreground hover:text-foreground'
 const card = 'border bg-card rounded-lg p-5'
 
+function WeekLinks({ item, current }: { item: WeeklyQuestion; current: string }) {
+  return <nav aria-label="Weekly discussions" className="flex gap-4 flex-wrap justify-between text-sm">
+    {item.previous && <Link className={link} href={item.previous}>← Previous question</Link>}
+    {item.weekOf !== current && <Link className={link} href={weekHref(current)}>This week’s question →</Link>}
+    <Link className={link} href={discussion(item.path)}>All study questions →</Link>
+  </nav>
+}
+
 export default async function ForumPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const raw = await searchParams
+  const now = new Date()
+  const weekly = weeklyChallenge(now)
+  const requested = questionForWeek(raw.week, now)
+  if (raw.week !== undefined && !requested) notFound()
   const params: Record<string, string> = {}
   for (const key of ['room', 'thread', 'answer', 'area', 'sort', 'q', 'view', 'research', 'page']) {
     const value = raw[key]
     if (typeof value === 'string' && value.length <= 512) params[key] = value
+  }
+  if (requested) {
+    delete params.room
+    params.thread = requested.thread
   }
   const db = tryCreateAdminClient()
   const { data: { user } } = await (await createClient()).auth.getUser()
   const viewer = user?.id ?? null
   const admin = !!viewer && isAdmin(viewer)
   const result = db ? await loadForum(db, params, viewer, admin).catch(() => undefined) : undefined
+  if (result === null && requested) return <main className="max-w-3xl mx-auto px-4 py-9 sm:py-12">
+    <Link className={link + ' text-sm'} href="/forum">← Research forum</Link>
+    <section className="my-5 rounded-xl overflow-hidden border bg-card">
+      <header className="bg-brand-navy text-white p-5 sm:p-8">
+        <p className={eyebrow + ' text-[#edd097]'}>Question of the week · {deskDate(requested.weekOf)}</p>
+        <h1 className="font-serif text-4xl sm:text-5xl mt-3 text-balance">{requested.question}</h1>
+      </header>
+      <div className="p-5 sm:p-8">
+        <WeeklyEvidence item={requested}/>
+        <div className="mt-6 pt-5 border-t">
+          {viewer ? <WeeklyOpening key={requested.weekOf} week={requested.weekOf}/> : <>
+            <p className="mb-3 text-sm">No posts yet. Start the discussion with your own observation or question.</p>
+            <Link className={link} href={forumReturn(requested.href)}>Sign in to start the discussion →</Link>
+          </>}
+        </div>
+      </div>
+    </section>
+    <WeekLinks item={requested} current={weekly.weekOf}/>
+  </main>
   if (result === null) notFound()
   if (!result) return <section className="mx-auto max-w-4xl px-5 py-16">
     <h1 className="font-serif text-5xl">Research forum</h1>
@@ -48,7 +86,7 @@ export default async function ForumPage({ searchParams }: { searchParams: Promis
   const { area, view, q, room, page, thread, subject, following, sort, labels, entries, more, mine } = result
   const questions = view === 'questions'
   const open = questions && sort === 'open'
-  const weekly = weeklyChallenge(new Date())
+  const featured = thread && questionForThread(thread.id, now)
   const standings = db && view !== 'reports' ? await reputations(db, [
     ...entries.map(row => row.author_id), ...(thread ? [thread.author_id] : []),
   ]) : null
@@ -70,12 +108,14 @@ export default async function ForumPage({ searchParams }: { searchParams: Promis
     const own = entry.author_id === viewer
     const accepted = thread?.accepted_id === entry.id
     const isQuestion = entry.kind === 'question'
+    const prompt = isQuestion && questionForThread(entry.id, now)
     const detail = !!thread || review
     const destination = entry.kind === 'chat' ? '/forum?room=' + entry.area : '/forum?thread=' + (entry.parent_id ?? entry.id)
     return <article key={entry.id} id={'entry-' + entry.id} className={'py-5 min-w-0 scroll-mt-20 target:ring-2 target:ring-teal-700/40 [overflow-wrap:anywhere] ' +
       (accepted ? 'px-4 rounded-lg border border-teal-700/30 bg-teal-50/50' : 'border-b')}>
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs mb-2">
         <Link className={'rounded bg-secondary px-2 py-1 ' + link} href={'/forum?area=' + entry.area}>{areas[entry.area].label}</Link>
+        {prompt && !thread && <Link className={link} href={prompt.href}>Question of the week · {deskDate(prompt.weekOf)}</Link>}
         {accepted && <span className="flex gap-1 items-center font-semibold text-teal-800"><Check size={14} /> Accepted answer</span>}
         {entry.review_outcome && <span className="font-semibold rounded bg-secondary px-2 py-1">Review · {outcomes[entry.review_outcome]}</span>}
         {entry.accepted_id && !entry.replication_task && <span className="font-medium text-teal-800">✓ Solved</span>}
@@ -130,14 +170,21 @@ export default async function ForumPage({ searchParams }: { searchParams: Promis
         {thread && <Link className={link + ' text-sm inline-block mb-4'} href={subject ? discussion(subject.path) : '/forum'}>← All questions</Link>}
         {questions && subject && isId(raw.draft) && <ResumeQuestion key={raw.draft} path={subject.path} token={raw.draft}/>}
         {subject && <section className="rounded-lg p-5 bg-brand-navy text-white mb-5">
-          <span className={eyebrow + ' text-[#edd097]'}>{subject.kind} · Research discussion</span>
-          <h2 className="font-serif text-3xl my-3">{subject.title}</h2>
+          <span className={eyebrow + ' text-[#edd097]'}>{featured ? 'Question of the week · ' + deskDate(featured.weekOf) : subject.kind + ' · Research discussion'}</span>
+          <h2 className="font-serif text-3xl my-3">{featured ? featured.label : subject.title}</h2>
           <div className="flex items-center flex-wrap gap-4">
             {subject.kind === 'Replication' && <Link className="text-sm text-[#edd097]" href={'/teams?study=' + subject.path.split('/').pop()}>Team workspace →</Link>}
             {subject.kind !== 'Collection' && vote(subject.path, result.subjectScore, 'this research')}
             <a className="text-sm hover:underline" href={subject.path}>{subject.kind === 'Notebook' ? 'Download notebook' : 'Open research'} ↗</a>
           </div>
         </section>}
+        {featured && <>
+          <WeekLinks item={featured} current={weekly.weekOf}/>
+          <details className="mt-4 border rounded-lg p-4 bg-card">
+            <summary className="cursor-pointer font-medium text-sm">Check the research behind this question</summary>
+            <div className="mt-3"><WeeklyEvidence item={featured}/></div>
+          </details>
+        </>}
         {(questions || ranking) && <>
           <div className="flex flex-wrap gap-3 items-start mb-4">
             <form action="/forum" className="flex gap-2 bg-card border rounded-md px-3 items-center flex-1 min-w-44">
@@ -198,9 +245,9 @@ export default async function ForumPage({ searchParams }: { searchParams: Promis
         {view !== 'following' && !room && !thread && !entries.length && !result.research.length && <div className="my-6 bg-secondary/60 border-l-2 border-brand-gold p-5">
           <p className="font-serif text-2xl">{review ? 'No open reports' : q || ranking || page > 1 ? 'No matches' : open ? 'No questions waiting here' : 'No questions yet'}</p>
           {questions && !q && !subject && !area && page===1 && <>
-            <p className="text-sm mt-2 text-muted-foreground">Start a discussion about this week’s study.</p>
-            <p className="my-3 font-medium">{notes[weekly.id].question}</p>
-            <Link className={link + ' text-sm'} href={'/challenge?study=' + weekly.id + '#discussion'}>Open the study discussion →</Link>
+            <p className="text-sm mt-2 text-muted-foreground">Question of the week</p>
+            <p className="my-3 font-medium">{weekly.question}</p>
+            <Link className={link + ' text-sm'} href={weekHref(weekly.weekOf)}>View weekly discussion →</Link>
           </>}
           {open && (q || subject || area) && <Link href="/forum?sort=open" className={link + ' text-sm'}>See all unanswered questions →</Link>}
           {questions && !q && (subject || area) && !open && <p className="text-sm mt-2">{subject ? 'Which assumption would you change first? Share what you tried and what happened.' : areas[area ?? 'start'].prompt}</p>}
@@ -231,7 +278,7 @@ export default async function ForumPage({ searchParams }: { searchParams: Promis
             <Link className={link} href="/contributors">Meet the contributors →</Link>
           </div>
         </section>}
-        {questions && <CommunityChallenge selected={subject?.path} />}
+        {questions && <CommunityChallenge selected={subject?.path} item={weekly} />}
         <section className="rounded-lg bg-brand-navy text-white p-5">
           <Code2 size={23} className="text-[#edd097]" />
           <h2 className="font-serif text-2xl mt-2">Build in the open</h2>
